@@ -9,18 +9,27 @@
   /* Layout switches should not slide the writing surface or its caret. */
   animation: none;
 }
+.conversation-layout .panel-header {
+  --panel-control-size: 44px;
+  flex-shrink: 0;
+}
 .panel-header-actions {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 0;
+  /* Expand into the header's existing whitespace, without enlarging its icons. */
+  margin: -12px;
 }
 .panel-header-actions > button {
   display: grid;
   place-items: center;
   opacity: 0.45;
   font-size: 20px;
-  min-width: 20px;
-  min-height: 20px;
+  width: var(--panel-control-size);
+  height: var(--panel-control-size);
+  flex: none;
+  touch-action: manipulation;
+  user-select: none;
 }
 .panel-header-actions > button:hover,
 .panel-header-actions > button[aria-pressed='true'] {
@@ -54,14 +63,25 @@
 }
 .index-tabs {
   display: flex;
-  gap: 22px;
+  gap: 6px;
   align-items: center;
+  margin-inline: -8px;
+  margin-block: calc((1.5em - var(--panel-control-size)) / 2);
 }
 .index-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--panel-control-size);
+  min-height: var(--panel-control-size);
+  padding-inline: 8px;
   font: inherit;
   letter-spacing: inherit;
   opacity: 0.45;
+  touch-action: manipulation;
+  user-select: none;
 }
+.index-tabs button:hover,
 .index-tabs button[aria-pressed='true'] {
   opacity: 1;
 }
@@ -121,6 +141,7 @@
   font-size: 11px;
 }
 .index-selection:focus-visible,
+.panel-header-actions > button:focus-visible,
 .index-tabs button:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 3px;

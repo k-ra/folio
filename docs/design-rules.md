@@ -35,6 +35,8 @@ The existing info/history panel starts with just two actions: Copy text and Down
 
 Chat opens at its standard 380 px width and can be resized from its edge, with keyboard support. Keep the writing column centered through the existing panel/grid contract. Small popovers have no decorative outline; their scrolling content stays inside a persistent padded frame.
 
+Chat/Index tabs and the drawer's close/split controls have at least 44 × 44 px clickable areas. Keep their text and icons small; use the existing header whitespace for transparent padding, with no overlap between buttons or the resize handle. Test edge clicks and touch taps, not only clicks centered on the glyph.
+
 The INDEX prototype offers an optional three-view workspace from the small split-view button beside the drawer tabs: Chat, Index, then essay. Each drawer scrolls independently. Reserve at least 480 px for the essay when resizing chat; use equal 56 px minimum essay gutters and the shared rail token, not individual control offsets. Margin notes and their add controls are temporarily hidden, never removed; closing the split view restores them. Under 1101 px, use the existing Chat/Index tabs rather than squeezing three columns or creating horizontal page scrolling. Keep the Index editor mounted across these layout switches so its selection, formatting and undo survive. This is a prototype view, not a change to story storage or publication.
 
 Whole-essay selection spans author fields, not private notes or chat. Cmd/Ctrl+A and cross-paragraph dragging use a temporary native selection surface while the underlying editors remain mounted to retain undo. Clicking back into writing or Escape returns to editing without changing content.
