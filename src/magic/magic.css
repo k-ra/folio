@@ -228,7 +228,7 @@ button:disabled {
 .artifact-margin .magic-prompt {
   flex: none;
   min-height: 66px;
-  max-height: 190px;
+  max-height: 360px;
   font-size: 15px;
   line-height: 1.5;
   opacity: 1;

@@ -231,9 +231,9 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
                 {file.name}
               </button>
             ))}
+            <Look mode={b.mode} style={ctl.V} open={ctl.openStyle} />
+            {!ctl.magic.connected && b.mode !== 'data' && <AIConnection invite="Connect AI" />}
           </Attachments>
-          <Look mode={b.mode} style={ctl.V} open={ctl.openStyle} />
-          {!ctl.magic.connected && b.mode !== 'data' && <AIConnection invite="Connect AI" />}
           <button
             className="draw-button ink-button"
             disabled={working || (!b.prompt.trim() && !dataFile)}

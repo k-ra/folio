@@ -89,7 +89,7 @@ export function Attachments({ b, ctl, children }: { b: MagicBlock; ctl: WriteCtl
         </span>
       ))}
       <label className="attach-button">
-        + {b.mode === 'data' ? 'Attach data' : 'Attach reference'}
+        + File
         <input
           aria-label={`Attach files to ${b.mode} block`}
           type="file"

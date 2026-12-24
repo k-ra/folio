@@ -1084,9 +1084,8 @@ input[type='color']::-moz-color-swatch {
   }
 }
 .block-choices > button {
-  font-size: 14px;
+  font-size: 15px;
   min-height: 30px;
-  padding: 0 14px;
 }
 /* Choices on a new line arrive one after another, left to right. */
 .block-choices > button {
@@ -1100,6 +1099,9 @@ input[type='color']::-moz-color-swatch {
 }
 .block-choices > button:nth-of-type(4) {
   animation-delay: 135ms;
+}
+.block-choices > button:nth-of-type(n + 5) {
+  animation-delay: 170ms;
 }
 /* Every surface changes color together. Without support for typed colors it changes at once. */
 @property --paper {
