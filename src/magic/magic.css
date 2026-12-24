@@ -58,8 +58,13 @@ button:disabled {
   margin: 16px 0 0 auto;
 }
 /* A width the writer chose, centered on the column and clear of the page's own controls. */
-.magic-block.is-made > .magic-surface {
+.magic-block.is-made {
   --width: min(var(--made-width), max(100%, 100cqw - 240px));
+}
+.is-made .artifact-settings {
+  right: calc((100% - var(--width)) / 2 + 8px);
+}
+.magic-block.is-made > .magic-surface {
   width: var(--width);
   margin-inline: calc((100% - var(--width)) / 2);
 }

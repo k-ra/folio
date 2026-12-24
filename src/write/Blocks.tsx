@@ -4,6 +4,7 @@ import type { Block } from '../model/types'
 import AutoTextarea from '../ui/AutoTextarea'
 import type { WriteCtl } from './ctl'
 import MagicBlock from '../magic/MagicBlock'
+import { COLUMN } from '../magic/size'
 import MarginNote from './MarginNote'
 import FancyBlock from '../fancy/FancyBlock'
 
@@ -17,6 +18,12 @@ const hairline: CSSProperties = {
   alignItems: 'baseline',
   borderTop: '1px solid currentColor',
   paddingTop: 10,
+}
+
+/** Removing a block stays beside it, however wide the writer made it. */
+const beside = (b: Block) => {
+  const width = b.type === 'magic' && b.revision >= 0 && b.layout !== 'full-bleed' ? b.size?.width || 0 : 0
+  return width > COLUMN ? `calc((100% - min(${width}px, max(100%, 100cqw - 240px))) / 2 - 40px)` : -52
 }
 
 export default function Blocks({ ctl }: { ctl: WriteCtl }) {
@@ -328,7 +335,7 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
           }}
           style={{
             position: 'absolute',
-            left: -52,
+            left: beside(b),
             top: '50%',
             transform: 'translateY(-50%)',
             height: ctl.lineH,
