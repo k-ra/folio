@@ -190,19 +190,25 @@ button:disabled {
     sans-serif;
 }
 .attach-button {
-  display: inline-block;
-  font:
-    11px/1.5 'Instrument Sans',
-    sans-serif;
-  opacity: 0.55;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
   cursor: pointer;
-  padding: 3px 0;
+  transition: background 0.25s;
 }
-.attach-button:hover {
-  opacity: 1;
+.attach-button:hover,
+.attach-button:focus-within {
+  background: color-mix(in srgb, currentColor 11%, transparent);
 }
 .attach-button input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 .attachment-chip {
   display: inline-flex;

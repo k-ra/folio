@@ -11,6 +11,8 @@
     color 0.25s;
 }
 .panel-slot {
+  /* On a phone it slides over the page, so the page never shows through. */
+  background: var(--paper);
   transition: width 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 /* Following a drag must feel attached to the pointer, not eased after it. */
@@ -592,11 +594,11 @@
   .essay-orbs button > span:last-child {
     display: none;
   }
-  [title='Add a block: magic, upload, padding or fancy text'] {
-    left: -34px !important;
-  }
+  /* The left gutter belongs to the page's own controls here; a block's controls take the right one. */
+  [title='Add a block: magic, upload, padding or fancy text'],
   .block-delete {
-    left: -34px !important;
+    left: auto !important;
+    right: -34px;
   }
   .magic-composer {
     padding: 18px 14px 14px;
@@ -901,6 +903,11 @@
     opacity: 0;
     transform: scale(0.96);
   }
+}
+.block-choices > button {
+  font-size: 14px;
+  min-height: 30px;
+  padding: 0 14px;
 }
 /* Choices on a new line arrive one after another, left to right. */
 .block-choices > button {

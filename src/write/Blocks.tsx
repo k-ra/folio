@@ -115,7 +115,7 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
             display: 'flex',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: `8px 28px`,
+            gap: 8,
             minHeight: ctl.lineH,
             fontSize: V.size,
           }}
@@ -123,15 +123,10 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
           {(['magic', 'media', 'padding', 'fancy'] as const).map((t) => (
             <button
               key={t}
-              className="hover-line"
+              className="soft-pill"
               onClick={(e) => {
                 e.stopPropagation()
                 ctl.pickType(b.id, t)
-              }}
-              style={{
-                opacity: 0.55,
-                borderBottom: '1px solid transparent',
-                whiteSpace: 'nowrap',
               }}
             >
               {t === 'fancy' ? 'fancy text' : t === 'magic' ? '✳ magic' : t === 'media' ? 'upload' : t}

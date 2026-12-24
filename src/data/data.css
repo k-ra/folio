@@ -80,6 +80,7 @@
 }
 .data-empty {
   flex: 1;
+  max-height: 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
