@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FONTS, BACKDROP_NAMES } from '../model/constants'
 import type { WriteCtl } from '../write/ctl'
 import StyleCategories, { type Category } from './StyleCategories'
@@ -6,9 +6,8 @@ import { PRESETS, sameAppearance } from './presets'
 import StyleWorkspace from './StyleWorkspace'
 import { LookFace, lookName } from './Look'
 import { gradientCss } from './backgrounds'
-import { excerptOf } from '../model/util'
 import { titleLook } from '../model/title'
-import type { CustomStyleCategory, Style } from '../model/types'
+import type { CustomStyleCategory, Style, StylePreset } from '../model/types'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'type', name: 'Text' },
@@ -71,20 +70,7 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
       <div className={`control-scroll ${category ? 'goes-in' : 'comes-back'}`} key={category || 'overview'}>
         {!category && (
           <>
-            <div className="theme-grid" role="group" aria-label="Themes">
-              {presets.map((p) => (
-                <button
-                  className="theme-card"
-                  key={p.id}
-                  aria-label={p.name}
-                  aria-pressed={selected?.id === p.id}
-                  onClick={() => ctl.setDraft({ ...p.style, imageModel: d.imageModel })}
-                >
-                  <ThemePage style={p.style} title={ctl.story.title} text={excerptOf(ctl.story)} />
-                  <span>{p.name}</span>
-                </button>
-              ))}
-            </div>
+            <Themes ctl={ctl} presets={presets} selected={selected?.id} />
             {!selected &&
               (saving ? (
                 <form
@@ -186,41 +172,53 @@ const paperOf = (style: Style) =>
       ? `url(${JSON.stringify(style.backdropSrc)}) center / cover ${style.bg}`
       : style.bg
 
-const SAMPLE = { plain: 11, large: 15, italic: 15, heavy: 14.5 }
+/** Each face is sized to look the same height on its strip. */
+const NAME_SIZE = { plain: 17, large: 22, italic: 21, heavy: 19 }
 
-const DRAWINGS: Record<Style['chartStyle'], string> = {
-  line: 'M0 30C14 30 18 9 32 12S52 34 66 26 88 6 100 10',
-  bar: 'M10 40V24M22 40V14M34 40V28M46 40V8M58 40V19M70 40V12M82 40V26M94 40V5',
-  area: 'M0 40V28C16 26 22 12 38 16S62 32 76 22 92 12 100 14V40Z',
-}
-function Drawing({ shape }: { shape: Style['chartStyle'] }) {
-  return (
-    <svg viewBox="0 0 100 40" preserveAspectRatio="none">
-      <path
-        d={DRAWINGS[shape]}
-        fill={shape === 'area' ? 'currentColor' : 'none'}
-        fillOpacity=".22"
-        stroke="currentColor"
-        strokeWidth={shape === 'bar' ? 5 : 1}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+/** How long the pointer rests on a theme before the page tries it on. */
+const REST_MS = 140
+
+/** A swatch book: strips of the real paper, each with its name in the theme's own title face. */
+function Themes({ ctl, presets, selected }: { ctl: WriteCtl; presets: StylePreset[]; selected?: string }) {
+  const rest = useRef<ReturnType<typeof setTimeout>>()
+  const { tryOn, S } = ctl
+  const letGo = () => {
+    clearTimeout(rest.current)
+    tryOn(null)
+  }
+  useEffect(
+    () => () => {
+      clearTimeout(rest.current)
+      tryOn(null)
+    },
+    [],
   )
-}
-
-/** A theme is easiest to judge on the writer's own first lines. */
-function ThemePage({ style, title, text }: { style: Style; title: string; text: string }) {
   return (
-    <span
-      className="theme-page"
-      aria-hidden="true"
-      style={
-        { background: paperOf(style), color: style.ink, fontFamily: FONTS[style.bodyFont] } as CSSProperties
-      }
-    >
-      <b style={{ ...titleLook(style), fontSize: SAMPLE[style.title || 'plain'] }}>{title || 'Untitled'}</b>
-      <span>{text.slice(0, 160)}</span>
-      <Drawing shape={style.chartStyle} />
-    </span>
+    <div className="themes" role="group" aria-label="Themes" onPointerLeave={letGo}>
+      {presets.map((p) => {
+        const style = { ...p.style, imageModel: S.imageModel }
+        return (
+          <button
+            className="theme"
+            key={p.id}
+            aria-pressed={selected === p.id}
+            style={{ background: paperOf(p.style), color: p.style.ink }}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse') return
+              clearTimeout(rest.current)
+              rest.current = setTimeout(() => tryOn(style), REST_MS)
+            }}
+            onClick={() => {
+              letGo()
+              ctl.setDraft(style)
+            }}
+          >
+            <span style={{ ...titleLook(p.style), fontSize: NAME_SIZE[p.style.title || 'plain'] }}>
+              {p.name}
+            </span>
+          </button>
+        )
+      })}
+    </div>
   )
 }

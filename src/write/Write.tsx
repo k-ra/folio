@@ -136,7 +136,9 @@ export default function Write({
 
   // A stable object: open style conversations compare it to notice real changes.
   const S: Style = useMemo(() => ({ ...DEF_STYLE, ...story.style }), [story.style])
-  const V = S
+  /** A theme the page is trying on while the pointer rests on it. It is only drawn, never saved. */
+  const [trying, tryOn] = useState<Style | null>(null)
+  const V = trying && panel?.kind === 'style' ? trying : S
   const draft = panel?.kind === 'style' ? S : null
   const glide = useGlide('.essay-content [data-block-id]')
   /** Finished visuals change height, so the writing around them moves with them. */
@@ -144,8 +146,8 @@ export default function Write({
     if (why) glide()
     upStory(fn, why)
   }
-  const magic = useMagic(story, V, upArtifact, (id) => openArtifactChat(id))
-  const fancy = useFancy(story, V, upArtifact, (id) => openArtifactChat(id))
+  const magic = useMagic(story, S, upArtifact, (id) => openArtifactChat(id))
+  const fancy = useFancy(story, S, upArtifact, (id) => openArtifactChat(id))
   const files = story.files || DEFAULT_FILES
   const card = V.paper === 'card'
   const bdOn = V.backdrop !== 'none'
@@ -647,7 +649,7 @@ export default function Write({
                   id: newId(),
                   instruction: '',
                   output,
-                  style: V,
+                  style: S,
                   provider: 'preview',
                   sourceNames: [file.name],
                 },
@@ -670,7 +672,7 @@ export default function Write({
         attachments: [file],
         revision: 0,
         revisions: [
-          { id: newId(), instruction: '', output, style: V, provider: 'preview', sourceNames: [file.name] },
+          { id: newId(), instruction: '', output, style: S, provider: 'preview', sourceNames: [file.name] },
         ],
       },
       'Chart added',
@@ -755,6 +757,7 @@ export default function Write({
     story,
     V,
     S,
+    tryOn,
     files,
     lineH,
     sel,
@@ -876,8 +879,8 @@ export default function Write({
           position: 'relative',
           '--paper': V.bg,
           '--ink': V.ink,
-          '--page-paper': V.bg,
-          '--page-ink': V.ink,
+          '--page-paper': S.bg,
+          '--page-ink': S.ink,
           '--words': FONTS[V.bodyFont],
         } as CSSProperties
       }

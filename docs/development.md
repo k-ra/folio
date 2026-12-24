@@ -23,7 +23,7 @@ Index rich text is stored in `Story.index`, not a separate browser-only document
 - `src/model/`: stories, versions, migrations and IndexedDB persistence.
 - `src/write/`: writing grid, margins, rail controls and panels.
 - `src/magic/`: prompt modes, provider contract, artifact rendering and revisions.
-- `src/style/`: category galleries, presets and the themes shown on the story's own words.
+- `src/style/`: category galleries, presets and the swatch book of themes.
 - `src/data/`: the Data drawer and the table logic behind it (columns, ranges, first chart). `Story.datasets`, and `series`, `labels`, `band` and `spec` on a chart, are optional additions: stories saved without them open unchanged, and `tests/studio.test.tsx` covers that.
 - `src/ui/motion.ts`: the shared easing, block glide and number glide.
 - `server/`: shared, request-scoped AI handlers with a local Vite adapter. `routes.ts` enforces the hosted BYOK boundary; `http.ts` handles both streamed and pre-parsed request bodies.

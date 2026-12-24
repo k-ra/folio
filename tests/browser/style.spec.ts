@@ -80,7 +80,7 @@ test('image model and style persist; navigation makes no generation calls, and C
   await panel.getByRole('button', { name: 'Grain', exact: true }).click()
   await panel.getByLabel('Image model').selectOption('gpt-image-2.5-flare')
   await panel.getByRole('button', { name: 'Back to Style' }).click()
-  await panel.locator('.theme-card').filter({ hasText: 'Blueprint' }).click()
+  await panel.locator('.theme').filter({ hasText: 'Blueprint' }).click()
   await panel.getByRole('button', { name: 'Images', exact: true }).click()
   await expect(panel.getByLabel('Image model')).toHaveValue('gpt-image-2.5-flare')
   await panel.getByRole('button', { name: 'Grain', exact: true }).click()

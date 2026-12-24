@@ -70,6 +70,8 @@ export interface WriteCtl {
   togglePanel: (kind: 'data' | 'style' | 'chat') => void
   closePanel: () => void
   setDraft: (patch: Partial<Style>) => void
+  /** Shows a style on the page without saving it; null puts the story's own back. */
+  tryOn: (style: Style | null) => void
   pickBackdropImage: (file: File) => void
   resetStyle: () => void
   openStyle: (category: string) => void

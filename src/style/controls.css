@@ -883,73 +883,53 @@ input[type='color']::-moz-color-swatch {
   opacity: 0.55;
 }
 
-/* Themes wear the writer's own title and first lines. */
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 12px;
+/* A swatch book: one strip of paper per theme. The chosen one is pulled a little further out. */
+.themes {
+  overflow: hidden;
+  border-radius: 10px;
 }
-.theme-card {
-  min-width: 0;
-  font-size: 12px;
-}
-.theme-card > span:last-child {
-  display: block;
-  margin-top: 9px;
-  opacity: 0.55;
-  transition: opacity 0.25s;
-}
-.theme-card:hover > span:last-child,
-.theme-card[aria-pressed='true'] > span:last-child {
-  opacity: 1;
-}
-.theme-page {
+.theme {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
   box-sizing: border-box;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  padding: 11px 10px;
-  border-radius: 4px;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, currentColor 9%, transparent),
-    0 10px 22px -16px rgb(0 0 0 / 0.55);
-  transition:
-    transform 0.4s cubic-bezier(0.22, 0.8, 0.24, 1),
-    box-shadow 0.4s;
-}
-/* A few lines of the writer's own, then the drawing this theme would make. */
-.theme-page svg {
-  position: absolute;
-  inset: auto 0 0;
   width: 100%;
-  height: 29%;
+  height: 46px;
+  padding: 0 40px 0 18px;
+  text-align: left;
+  transition: height 0.45s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.theme-card:hover .theme-page {
-  transform: translateY(-3px);
-}
-.theme-card[aria-pressed='true'] .theme-page {
-  box-shadow:
-    0 0 0 1.5px currentColor,
-    0 10px 22px -16px rgb(0 0 0 / 0.55);
-}
-.theme-page b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.theme > span {
+  min-width: 0;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  line-height: 1.08;
+  padding-block: 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.theme-page > span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin-top: 5px;
-  font-size: 6px;
-  line-height: 1.6;
-  opacity: 0.75;
+.theme:hover > span {
+  transform: translateX(4px);
+}
+.theme[aria-pressed='true'] {
+  height: 72px;
+}
+.theme::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.theme[aria-pressed='true']::after {
+  transform: none;
+}
+.theme:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: -5px;
 }
 .keep-mix {
   margin-top: 18px;
