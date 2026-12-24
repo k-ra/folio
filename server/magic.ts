@@ -79,7 +79,7 @@ export function createMagicHandler(env: Env, root: string) {
         frame:
           r.layout === 'full-bleed'
             ? 'Full sheet width; responsive from mobile to desktop, height clamp(330px, 56.25% of sheet width, 720px). Use the whole available viewport, not a fixed-width inset.'
-            : 'Writing column; up to 560px wide and 330px tall, responsive down to mobile.',
+            : 'Writing column; up to 560px wide and 330px tall, responsive down to mobile. The frame grows to fit taller content, up to 720px; use that only when the content needs it, and never size anything with vh.',
         style: generationStyle,
         visualDirection:
           r.mode === 'data'

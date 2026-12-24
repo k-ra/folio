@@ -2,7 +2,7 @@
 
 ## Try it
 
-Run `npm run dev` and open *Listening before translating* from the normal story stack. It includes prose, a margin note, an unfinished rhythm diagram prompt and the real-data whale chart. It saves and keeps history like any other story, with no special link or playground toolbar. Old `?demo=magic` links open this saved story and clear the legacy URL parameters.
+Run `npm run dev` and open _Listening before translating_ from the normal story stack. It includes prose, a margin note, an unfinished rhythm diagram prompt and the real-data whale chart. It saves and keeps history like any other story, with no special link or playground toolbar. Old `?demo=magic` links open this saved story and clear the legacy URL parameters.
 
 The shared sample factory is `src/model/samples/mockEssay.ts`. New workspaces include it; existing workspaces get a one-time, atomic setup update. Previously edited whale stories and all other stories are preserved. The setup marker is stored separately from stories so deletion does not recreate the sample. An untouched old whale sample gains the note and draft without replacing its style or existing notes.
 
@@ -24,32 +24,32 @@ The essay combines Project CETI context with a separate North Atlantic right-wha
 
 ## Modules
 
-| Module | Responsibility |
-| --- | --- |
-| `src/magic/contract.ts` | Generation request shared by client and server |
-| `src/magic/state.ts` | Atomic artifact/margin/chat commit and revision restore |
-| `src/magic/useMagic.ts` | Provider calls, per-artifact request guards, abort/retry, attachment edits |
-| `src/magic/provider.ts` | Offline samples, local CSV charts, connected HTTP adapter |
-| `src/magic/data.ts` | Attachment validation and CSV/TSV parser |
-| `src/magic/limits.ts` | Shared decoded-byte, aggregate, count, and request limits |
-| `src/magic/MagicBlock.tsx` | Prompt modes, loading, source caption, margin editing |
-| `src/write/MarginNote.tsx` | Shared right-hand margin for ordinary notes and artifact instructions |
-| `src/magic/ArtifactControls.tsx` | Attachments, generation choice, and versions in artifact settings |
-| `src/magic/source.ts` | Per-revision source labels and minimal captions |
-| `src/magic/ArtifactView.tsx` | Chart, image, and isolated HTML renderers |
-| `src/magic/Loading.tsx` | Three interchangeable loading treatments |
-| `src/style/` | Full-panel category views, shared choice grids, image studies, presets |
-| `src/magic/models.ts` | Shared image-model choices, validation, and Responses tool configuration |
-| `src/model/storage.ts` | Atomic IndexedDB workspace persistence |
-| `src/model/migrate.ts` | Non-destructive legacy graphic conversion and interrupted-request recovery |
-| `server/magic.ts` | Local Vite API bridge; server-only credentials |
-| `server/textModel.ts` | OpenAI or opt-in local Claude text transport; no browser credentials |
-| `server/chat.ts`, `src/ai/connected.ts` | Conversation with current story, data, selected passage and prior turns |
-| `src/style/BackgroundChoices.tsx` | Gradient controls and explicit custom-background generation/preview |
-| `src/style/backgrounds.ts` | Gradient CSS and scriptless custom-background document |
-| `server/background.ts` | Local strict-JSON background generation bridge |
-| `src/home/StoryOpening.tsx` | One short paper expansion with cancellation/motion fallbacks |
-| `src/model/samples/whales.ts` | Attributed mock essay and real pre-attached NOAA CSV |
+| Module                                  | Responsibility                                                             |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| `src/magic/contract.ts`                 | Generation request shared by client and server                             |
+| `src/magic/state.ts`                    | Atomic artifact/margin/chat commit and revision restore                    |
+| `src/magic/useMagic.ts`                 | Provider calls, per-artifact request guards, abort/retry, attachment edits |
+| `src/magic/provider.ts`                 | Offline samples, local CSV charts, connected HTTP adapter                  |
+| `src/magic/data.ts`                     | Attachment validation and CSV/TSV parser                                   |
+| `src/magic/limits.ts`                   | Shared decoded-byte, aggregate, count, and request limits                  |
+| `src/magic/MagicBlock.tsx`              | Prompt modes, loading, source caption, margin editing                      |
+| `src/write/MarginNote.tsx`              | Shared right-hand margin for ordinary notes and artifact instructions      |
+| `src/magic/ArtifactControls.tsx`        | Attachments, generation choice, and versions in artifact settings          |
+| `src/magic/source.ts`                   | Per-revision source labels and minimal captions                            |
+| `src/magic/ArtifactView.tsx`            | Chart, image, and isolated HTML renderers                                  |
+| `src/magic/Loading.tsx`                 | Three interchangeable loading treatments                                   |
+| `src/style/`                            | Full-panel category views, shared choice grids, image studies, presets     |
+| `src/magic/models.ts`                   | Shared image-model choices, validation, and Responses tool configuration   |
+| `src/model/storage.ts`                  | Atomic IndexedDB workspace persistence                                     |
+| `src/model/migrate.ts`                  | Non-destructive legacy graphic conversion and interrupted-request recovery |
+| `server/magic.ts`                       | Local Vite API bridge; server-only credentials                             |
+| `server/textModel.ts`                   | OpenAI or opt-in local Claude text transport; no browser credentials       |
+| `server/chat.ts`, `src/ai/connected.ts` | Conversation with current story, data, selected passage and prior turns    |
+| `src/style/BackgroundChoices.tsx`       | Gradient controls and explicit custom-background generation/preview        |
+| `src/style/backgrounds.ts`              | Gradient CSS and scriptless custom-background document                     |
+| `server/background.ts`                  | Local strict-JSON background generation bridge                             |
+| `src/home/StoryOpening.tsx`             | One short paper expansion with cancellation/motion fallbacks               |
+| `src/model/samples/whales.ts`           | Attributed mock essay and real pre-attached NOAA CSV                       |
 
 The latest committed revision is the source of truth for the artifact and its margin instruction. An unsent/failed edit is held separately as `editDraft`. Both margin and chat use `generate()`, then `commitArtifact()`. Request IDs reject stale responses; abort cancels pending work, and a deleted block cannot be recreated by a late response. Successful edits add the user instruction and the result message to the artifact's own conversation atomically.
 
@@ -71,7 +71,7 @@ The bridge exists only in the local Vite dev server. A production deployment nee
 
 - Four attachments per block, at most 20 MB each and 40 MB total (decoded image bytes / UTF-8 text); the server allows up to 64 MB JSON including base64 overhead and prior output. CSVs still have up to 500 valid numeric rows.
 - Offline Data charts the first attached data file (up to 500 valid rows). Connected Data can use all attached data; the local Claude transport caps its input at 1 MB, and ordinary chat also has a 1 MB request limit. These model-context limits are separate from attachment storage limits. Oversized input yields a clear error, never silently truncated data.
-- Image/HTML rendering is a first pass: HTML uses a fixed-height frame, and local image previews are illustrative SVG samples. They are labeled as samples.
+- Image/HTML rendering is a first pass: in the column an HTML frame starts at 330 px and grows once to fit its content, up to 720 px; and local image previews are illustrative SVG samples. They are labeled as samples.
 - The original v1 localStorage payload remains intact. The new editor writes IndexedDB separately, so returning to the prior implementation still reads its original data.
 - Story history keeps 60 checkpoints; artifact history keeps 12 versions. These are local revision controls, not server backups.
 - The isolated playground provides the easiest way to review/revoke experiments. Current refinements are on `codex/object-states-story-styles`; Apply/history and playground Reset provide reversible review flows.

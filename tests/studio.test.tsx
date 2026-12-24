@@ -225,6 +225,30 @@ describe('style', () => {
   })
 })
 
+describe('visuals made with AI', () => {
+  it('gives an interactive visual the height it asks for, within limits, and ignores other windows', async () => {
+    const story = older()
+    ;(story.blocks[1] as MagicBlock).revisions[1].output = {
+      kind: 'html',
+      html: '<p>Tall</p>',
+      caption: 'Tall one',
+    }
+    const { container } = await open(story)
+    const frame = container.querySelector<HTMLIFrameElement>('.artifact-frame')!
+    const say = (source: Window | null, folioHeight: unknown) =>
+      act(() => {
+        window.dispatchEvent(new MessageEvent('message', { source, data: { folioHeight } }))
+      })
+    expect(frame.style.height).toBe('330px')
+    say(window, 600)
+    expect(frame.style.height).toBe('330px')
+    say(frame.contentWindow, 480)
+    expect(frame.style.height).toBe('480px')
+    say(frame.contentWindow, 99999)
+    expect(frame.style.height).toBe('720px')
+  })
+})
+
 describe('writing', () => {
   it('moves from the title into the first line on Enter', async () => {
     const { container } = await open(older())

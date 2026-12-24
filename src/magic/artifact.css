@@ -11,6 +11,7 @@
 }
 .artifact-frame {
   border: 0;
+  transition: height 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
   width: 100%;
   display: block;
 }
