@@ -1,73 +1,28 @@
-/* Menus stand on their own ground, made from the page's own two colors, so any theme keeps the difference.
+/* Three tones keep menus apart from the page, all mixed from the story's own two colors so any theme keeps them.
    --page-paper and --page-ink are the story's; inside a menu --paper and --ink mean the menu's. */
-.panel-slot,
-.menu-sheet,
-.quiet-popover {
-  --ink: var(--page-ink);
-  color: var(--ink);
-  background: var(--menu, var(--paper));
-  font-family: 'Instrument Sans', sans-serif;
-}
-[data-ground='shade'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+
+/* Panels work beside the page: a quiet shade of it. */
+.panel-slot {
   --paper: color-mix(in oklab, var(--page-paper) 93.5%, var(--page-ink));
-  --menu: var(--paper);
+  --ink: var(--page-ink);
 }
-[data-ground='gradient'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
-  --paper: color-mix(in oklab, var(--page-paper) 95%, var(--page-ink));
-  --menu: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--page-paper) 98%, var(--page-ink)),
-    color-mix(in oklab, var(--page-paper) 95%, var(--page-ink)) 55%,
-    color-mix(in oklab, var(--page-paper) 85%, var(--page-ink))
-  );
+/* The index holds what was kept, a step deeper than the chat it may stand next to. */
+.index-panel {
+  --paper: color-mix(in oklab, var(--page-paper) 86%, var(--page-ink));
 }
-[data-ground='ink'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+/* Pop-ups are brief and on top of everything: the story's colors, turned over. */
+.menu-sheet,
+.quiet-popover,
+.index-selection {
   --paper: color-mix(in oklab, var(--page-ink) 93%, var(--page-paper));
   --ink: var(--page-paper);
-  --menu: var(--paper);
 }
-[data-ground='lifted'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
-  --paper: color-mix(in srgb, var(--page-paper) 92%, white);
-  --menu: var(--paper);
-}
-/* A sheet lying on the page: the page shows around it. */
-[data-ground='lifted'] .panel-slot {
-  background: transparent;
-}
-[data-ground='lifted'] .panel-drawn {
-  box-sizing: border-box;
-  padding: 12px 18px 14px 12px;
-}
-[data-ground='lifted'] .conversation-layout {
-  gap: 10px;
-}
-[data-ground='lifted'] :is(.control-panel, .chat-panel) {
-  padding: 26px 22px 18px;
-  border-radius: 18px;
+.panel-slot,
+.index-panel,
+.menu-sheet,
+.quiet-popover,
+.index-selection {
+  color: var(--ink);
   background: var(--paper);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 8px 24px -10px rgb(0 0 0 / 0.22);
-}
-@media (max-width: 900px) {
-  [data-ground='lifted'] .panel-slot {
-    background: var(--page-paper);
-  }
-}
-.panel-slot .menu-sheet {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, currentColor 7%, transparent),
-    0 14px 36px -10px rgb(0 0 0 / 0.3);
-}
-.ground-switch {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  z-index: 70;
-  transform: translateX(-50%);
-  border-radius: 999px;
   font-family: 'Instrument Sans', sans-serif;
-  color: #111;
-  background: #fff;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
 }

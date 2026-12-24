@@ -122,10 +122,8 @@
 .index-selection {
   position: fixed;
   z-index: 60;
-  background: #292720;
-  color: #fffdf6;
-  padding: 8px 12px;
-  border-radius: 3px;
+  padding: 8px 14px;
+  border-radius: 999px;
   font:
     12px/1.5 'Instrument Sans',
     sans-serif;

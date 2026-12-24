@@ -36,7 +36,7 @@ import { chatTarget, isChatPanel } from './chatTarget'
 import History from './History'
 import Panel from './Panel'
 import { titleLook } from '../model/title'
-import Ground from '../ui/Ground'
+import '../ui/ground.css'
 import { useMagic } from '../magic/useMagic'
 import { newMagicBlock } from '../magic/state'
 import { migrateStory } from '../model/migrate'
@@ -886,7 +886,6 @@ export default function Write({
       }
     >
       <Backdrop view={V} base={V} />
-      <Ground />
 
       <div
         className="panel-slot"
