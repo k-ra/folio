@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ArtifactOutput, Style } from '../model/types'
 import Chart from './Chart'
 import instrumentSans from '@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2?inline'
@@ -7,7 +7,7 @@ const FRAME = 330
 const TALLEST = 720
 // The page asks nothing of the frame but one number: how tall its content turned out.
 const REPORT_HEIGHT =
-  "addEventListener('load',()=>{const say=()=>parent.postMessage({folioHeight:document.documentElement.scrollHeight},'*');say();document.fonts&&document.fonts.ready.then(say)})"
+  "addEventListener('load',()=>{const say=()=>parent.postMessage({folioHeight:document.documentElement.scrollHeight},'*');say();document.fonts&&document.fonts.ready.then(say);setTimeout(say,400)})"
 
 export function sandboxDocument(html: string) {
   // The iframe has an opaque origin. Generated scripts cannot reach the editor or the network.
@@ -49,7 +49,8 @@ export default function ArtifactView({
 function Frame({ html, title, height }: { html: string; title: string; height?: number | string }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [tall, setTall] = useState(FRAME)
-  useEffect(() => {
+  // Listening starts before the frame can load, or its only answer could be missed.
+  useLayoutEffect(() => {
     setTall(FRAME)
     if (height !== undefined) return
     const hear = (e: MessageEvent) => {
