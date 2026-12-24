@@ -9,7 +9,7 @@
   font-family: 'Instrument Sans', sans-serif;
 }
 [data-ground='shade'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
-  --paper: color-mix(in oklab, var(--page-paper) 91%, var(--page-ink));
+  --paper: color-mix(in oklab, var(--page-paper) 93.5%, var(--page-ink));
   --menu: var(--paper);
 }
 [data-ground='gradient'] :is(.panel-slot, .menu-sheet, .quiet-popover) {

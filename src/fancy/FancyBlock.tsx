@@ -78,7 +78,7 @@ export default function FancyBlock({ b, ctl }: { b: Fancy; ctl: WriteCtl }) {
             className="prose-input"
             data-id={b.id}
             aria-label="Fancy text"
-            placeholder="something worth setting apart"
+            placeholder="Large words"
             value={b.text}
             rich={{
               marks: ctl.story.formatting?.[b.id],
