@@ -407,6 +407,7 @@ summary::-webkit-details-marker {
   opacity: 0.5;
 }
 .artifact-settings-popover {
+  border-radius: 8px;
   position: absolute;
   right: 0;
   top: 24px;

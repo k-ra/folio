@@ -528,7 +528,7 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '34px 48px 16px',
+          padding: small ? '24px 24px 14px' : '34px 48px 16px',
           pointerEvents: 'none',
           background: `linear-gradient(${hb.bg} 60%, ${hb.bg}00)`,
         }}
