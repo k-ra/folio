@@ -51,7 +51,6 @@ for (const width of [1440, 1280, 1100, 900, 766, 600, 390, 320]) {
     const style = page.getByRole('region', { name: 'Style panel', exact: true })
     await style.getByRole('button', { name: 'Background', exact: true }).click()
     await style.getByRole('button', { name: 'Floating sheet', exact: true }).click()
-    await style.getByRole('button', { name: 'Apply', exact: true }).click()
     await expectCentered(page)
     await style.getByRole('button', { name: 'Close style', exact: true }).click()
     await expectCentered(page)

@@ -11,7 +11,9 @@
   display: grid;
   gap: 13px;
   box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.5);
-  animation: fadein 0.2s ease both;
+  border-radius: 8px;
+  transform-origin: 100% 0;
+  animation: open-up 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 .home-settings-theme {
   display: flex;
@@ -24,13 +26,18 @@
   align-items: center;
   gap: 10px;
   flex: none;
+  /* Room for the ring around the chosen color. */
+  padding: 5px;
+  margin: -1px -5px -1px 0;
 }
 .home-settings-prompt {
   width: 100%;
   box-sizing: border-box;
   padding: 4px 0;
   border-bottom: 1px solid currentColor;
-  font: 400 12px/1.5 'Instrument Sans', sans-serif;
+  font:
+    400 12px/1.5 'Instrument Sans',
+    sans-serif;
 }
 .home-settings .ai-connection-inline {
   margin-top: 0;
@@ -49,7 +56,7 @@
   padding: 4px 0;
 }
 .home-settings .info-actions .eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.55;
   letter-spacing: 0.1em;
 }
@@ -132,4 +139,51 @@
     flex-wrap: wrap;
     gap: 6px !important;
   }
+}
+
+.library-item {
+  position: relative;
+  min-width: 0;
+}
+.library-paper {
+  transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.library-story:hover .library-paper {
+  transform: translateY(-5px);
+}
+.library-more {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 32px;
+  height: 28px;
+  border-radius: 999px;
+  text-align: center;
+  color: #111;
+  background: rgb(255 255 255 / 0.82);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.library-item:hover .library-more,
+.library-more:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .library-more {
+    opacity: 0.75;
+  }
+}
+.library-new {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  text-align: center;
+  font:
+    300 19px/28px 'Instrument Sans',
+    sans-serif;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  transition: background 0.25s;
+}
+.library-new:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }

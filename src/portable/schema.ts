@@ -90,9 +90,28 @@ const output = z.discriminatedUnion('kind', [
     xLabel: text,
     yLabel: text,
     demo: z.boolean().optional(),
+    labels: z.array(text).optional(),
+    series: z.array(z.object({ label: text, values: z.array(z.number().nullable()) })).optional(),
+    band: z
+      .object({
+        label: text,
+        low: z.array(z.number().nullable()),
+        high: z.array(z.number().nullable()),
+      })
+      .optional(),
+    spec: z
+      .object({
+        file: text,
+        x: z.number().int(),
+        ys: z.array(z.number().int()),
+        low: z.number().int().optional(),
+        high: z.number().int().optional(),
+      })
+      .optional(),
   }),
 ])
 const id = text.min(1).max(200)
+const attachment = z.object({ id, name: text, kind: z.enum(['data', 'image']), content: text })
 const block = z.discriminatedUnion('type', [
   z.object({ id, type: z.literal('text'), text }),
   z.object({ id, type: z.literal('media'), src: text.nullable(), text }),
@@ -131,14 +150,7 @@ const block = z.discriminatedUnion('type', [
     imageBackground: z.enum(['opaque', 'transparent']).optional(),
     prompt: text,
     status: z.enum(['prompt', 'rendering', 'done', 'error']),
-    attachments: z.array(
-      z.object({
-        id,
-        name: text,
-        kind: z.enum(['data', 'image']),
-        content: text,
-      }),
-    ),
+    attachments: z.array(attachment),
     revisions: z.array(
       z.object({
         id,
@@ -183,6 +195,7 @@ const schema = snapshot.extend({
   date: text,
   thumb: z.enum(['lines', 'bars', 'gradient', 'aa', 'mono', 'photo']),
   files: z.array(text).optional(),
+  datasets: z.array(attachment).optional(),
   sources: z.array(z.object({ label: text, url: text })).optional(),
   sampleStyleVersion: z.number().optional(),
   history: z.array(z.object({ t: z.number(), label: text, words: z.number(), snap: text })).optional(),

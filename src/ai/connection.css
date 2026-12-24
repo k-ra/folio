@@ -17,6 +17,39 @@
 .ai-connect:hover {
   opacity: 1;
 }
+/* At rest the header holds the word count. Point at it, or tab to it, for the rest. */
+.essay-count {
+  display: inline-flex;
+  opacity: 0.55;
+  white-space: pre;
+}
+.essay-saved {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.25s ease,
+    opacity 0.2s ease;
+}
+.essay-utilities:hover .essay-saved,
+.essay-utilities:focus-within .essay-saved,
+.has-trouble .essay-saved {
+  max-width: 420px;
+  opacity: 1;
+}
+.essay-count.has-trouble {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .essay-status .ai-connect.is-off {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .essay-utilities:hover .ai-connect.is-off,
+  .essay-utilities:focus-within .ai-connect.is-off {
+    opacity: 0.6;
+  }
+}
 .ai-connection {
   box-sizing: border-box;
   width: min(480px, calc(100vw - 32px));

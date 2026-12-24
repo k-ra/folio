@@ -98,7 +98,7 @@ export default function StyleChat({
         <p className="control-help">
           {category === 'graphics' || category === 'data'
             ? 'Design a look for your next generation. Existing artifacts stay as they are.'
-            : 'Describe the atmosphere. Preview it here and on your page.'}
+            : 'Describe the atmosphere, and your page takes it on.'}
         </p>
       </div>
       {custom && (
@@ -128,7 +128,7 @@ export default function StyleChat({
           }}
         />
         <div className="style-chat-actions">
-          <button disabled={!ctl.magic.connected || pending || !input.trim()}>
+          <button className="ink-pill" disabled={!ctl.magic.connected || pending || !input.trim()}>
             {pending ? 'Making a preview…' : custom ? 'Refine preview' : 'Make a preview'}
           </button>
           {pending && (
@@ -160,15 +160,8 @@ export default function StyleChat({
           )}
         </div>
       </form>
-      {!ctl.magic.connected && (
-        <div>
-          <AIConnection />
-        </div>
-      )}
+      {!ctl.magic.connected && <AIConnection invite="Connect AI" />}
       {error && <p role="alert">{error}</p>}
-      <p className="control-help">
-        {!ctl.magic.connected ? 'Connect AI to make a preview. ' : ''}Nothing is saved until you Apply.
-      </p>
       {!!custom?.history.length && (
         <details className="style-history">
           <summary>Earlier refinements</summary>

@@ -4,19 +4,7 @@
   margin-bottom: 30px;
 }
 .style-mode {
-  display: flex;
-  gap: 24px;
-  margin: 0 0 28px;
-  font-size: 13px;
-}
-.style-mode button {
-  padding: 8px 0;
-  opacity: 0.5;
-}
-.style-mode button[aria-pressed='true'] {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 7px;
+  margin: 0 0 26px;
 }
 .style-custom-name {
   font-size: 19px;

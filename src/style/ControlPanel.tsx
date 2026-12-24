@@ -1,13 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { FONTS, BACKDROP_NAMES } from '../model/constants'
 import type { WriteCtl } from '../write/ctl'
-import StyleSample from './StyleSample'
 import StyleCategories, { type Category } from './StyleCategories'
-import { GRAPHIC_STYLES, PRESETS, sameStyle, sameAppearance } from './presets'
-import { imageStyleLabel } from './imageStudies'
-import { IMAGE_MODELS } from '../magic/models'
+import { PRESETS, sameAppearance } from './presets'
 import StyleWorkspace from './StyleWorkspace'
-import type { CustomStyleCategory } from '../model/types'
+import { LookFace, lookName } from './Look'
+import { gradientCss } from './backgrounds'
+import { excerptOf } from '../model/util'
+import type { CustomStyleCategory, Style } from '../model/types'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'type', name: 'Text' },
@@ -16,15 +16,21 @@ const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'graphics', name: 'Graphics' },
   { id: 'data', name: 'Data' },
 ]
+const known = (value?: string) => CATEGORIES.find((c) => c.id === value)?.id || null
 
 export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
-  const [category, setCategory] = useState<Category | 'theme' | null>(null)
+  const asked = ctl.panel?.kind === 'style' ? ctl.panel.category : undefined
+  const [category, setCategory] = useState<Category | null>(() => known(asked))
   const [name, setName] = useState('')
   const [saving, setSaving] = useState(false)
   const [styleInputs, setStyleInputs] = useState<Partial<Record<CustomStyleCategory, string>>>({})
   const panel = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const previousCategory = useRef<string | null>(null)
+  // A magic block can ask for its own look while Style is already open.
+  useLayoutEffect(() => {
+    if (asked) setCategory(known(asked))
+  }, [ctl.panel])
   useLayoutEffect(() => {
     if (category) heading.current?.focus({ preventScroll: true })
     else if (previousCategory.current)
@@ -33,35 +39,17 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
         ?.focus({ preventScroll: true })
     previousCategory.current = category
   }, [category])
-  const d = ctl.draft || ctl.S
+  const d = ctl.S
   const presets = [...PRESETS, ...(ctl.story.presets || [])]
   const selected = presets.find((p) => sameAppearance(p.style, d))
-  const dirty = !sameStyle(d, ctl.S)
-  const summaries: Record<Category, { value: string; detail: string }> = {
-    type: { value: d.bodyFont, detail: `${d.size}px · ${d.headerFont} headings` },
-    image: {
-      value: imageStyleLabel(d),
-      detail: IMAGE_MODELS.find((m) => m.id === d.imageModel)?.name || 'Server default',
-    },
-    graphics: {
-      value:
-        d.customStyles?.graphics?.name ||
-        GRAPHIC_STYLES.find((p) => p.direction === d.graphicDirection)?.name ||
-        'Your direction',
-      detail: d.graphicDirection || 'No extra direction',
-    },
-    data: {
-      value:
-        d.customStyles?.data?.name ||
-        (d.chartStyle === 'bar' ? 'Bars' : d.chartStyle === 'area' ? 'Area' : 'Lines'),
-      detail: d.dataDirection || 'Explore your data',
-    },
-    page: {
-      value: d.customStyles?.page?.name || d.customStyles?.palette?.name || BACKDROP_NAMES[d.backdrop],
-      detail: `${d.paper === 'full' ? 'Full page' : 'Floating sheet'} · ${d.ink} ink`,
-    },
+  const values: Record<Category, string> = {
+    type: d.bodyFont === d.headerFont ? d.bodyFont : `${d.headerFont}, ${d.bodyFont}`,
+    page: d.customStyles?.page?.name || d.customStyles?.palette?.name || BACKDROP_NAMES[d.backdrop],
+    image: lookName('image', d),
+    graphics: lookName('graphics', d),
+    data: lookName('data', d),
   }
-  const title = category === 'theme' ? 'Themes' : CATEGORIES.find((c) => c.id === category)?.name || 'Style'
+  const title = CATEGORIES.find((c) => c.id === category)?.name || 'Style'
   return (
     <section
       ref={panel}
@@ -84,9 +72,58 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
           ×
         </button>
       </header>
-      <div className="control-scroll" key={category || 'overview'}>
+      <div className={`control-scroll ${category ? 'goes-in' : 'comes-back'}`} key={category || 'overview'}>
         {!category && (
           <>
+            <div className="theme-grid" role="group" aria-label="Themes">
+              {presets.map((p) => (
+                <button
+                  className="theme-card"
+                  key={p.id}
+                  aria-label={p.name}
+                  aria-pressed={selected?.id === p.id}
+                  onClick={() => ctl.setDraft({ ...p.style, imageModel: d.imageModel })}
+                >
+                  <ThemePage style={p.style} title={ctl.story.title} text={excerptOf(ctl.story)} />
+                  <span>{p.name}</span>
+                </button>
+              ))}
+            </div>
+            {!selected &&
+              (saving ? (
+                <form
+                  className="save-preset"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    if (name.trim()) {
+                      ctl.savePreset(name.trim())
+                      setSaving(false)
+                    }
+                  }}
+                >
+                  <input
+                    aria-label="Preset name"
+                    maxLength={40}
+                    autoFocus
+                    placeholder="Name this mix"
+                    value={name}
+                    onChange={(e) => setName(e.currentTarget.value)}
+                  />
+                  <button className="ink-pill" disabled={!name.trim()}>
+                    Save
+                  </button>
+                </form>
+              ) : (
+                <button
+                  className="soft-pill keep-mix"
+                  onClick={() => {
+                    setSaving(true)
+                    setName('')
+                  }}
+                >
+                  Keep this mix
+                </button>
+              ))}
             <div className="style-categories" aria-label="Current style choices">
               {CATEGORIES.map((c) => (
                 <button
@@ -96,114 +133,75 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
                   data-category={c.id}
                   onClick={() => setCategory(c.id)}
                 >
-                  <span className="eyebrow">{c.name}</span>
-                  <span className="style-choice" title={summaries[c.id].value}>
-                    {c.id === 'page' && (
-                      <span className="color-swatches" aria-hidden="true">
-                        <i style={{ background: d.ink }} />
-                        <i style={{ background: d.bg }} />
-                      </span>
-                    )}
-                    {summaries[c.id].value}
+                  <span>{c.name}</span>
+                  <span className="style-choice" title={values[c.id]}>
+                    {values[c.id]}
                   </span>
-                  <small title={summaries[c.id].detail}>{summaries[c.id].detail}</small>
+                  {c.id === 'type' ? (
+                    <span
+                      className="look-face is-type"
+                      aria-hidden="true"
+                      style={{ fontFamily: FONTS[d.headerFont] }}
+                    >
+                      Aa
+                    </span>
+                  ) : c.id === 'page' ? (
+                    <span className="look-face" aria-hidden="true" style={{ background: paperOf(d) }}>
+                      <i style={{ background: d.ink }} />
+                    </span>
+                  ) : (
+                    <LookFace mode={c.id} style={d} />
+                  )}
                 </button>
               ))}
             </div>
-            <button className="theme-entry" data-category="theme" onClick={() => setCategory('theme')}>
-              <span>Theme</span>
-              <span>{selected?.name || 'Your mix'}</span>
-            </button>
-            <details className="style-preview" open>
-              <summary>Live sample</summary>
-              <StyleSample style={d} />
-            </details>
           </>
         )}
         {category && (
-          <div id="style-detail">
-            {category === 'theme' ? (
-              <div className="category-detail">
-                <p className="control-help">
-                  A starting point for everything. Keep it as it is, or make it yours.
-                </p>
-                <div className="preset-grid">
-                  {presets.map((p) => (
-                    <button
-                      className="preset-card"
-                      key={p.id}
-                      aria-pressed={selected?.id === p.id}
-                      onClick={() => ctl.setDraft({ ...p.style, imageModel: d.imageModel })}
-                    >
-                      <StyleSample style={p.style} miniature />
-                      <span>
-                        {p.name}
-                        {selected?.id === p.id && <span aria-hidden="true">●</span>}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <div className="custom-actions">
-                  <button
-                    onClick={() => {
-                      setSaving(!saving)
-                      setName('')
-                    }}
-                  >
-                    + Save your mix
-                  </button>
-                </div>
-                {saving && (
-                  <form
-                    className="save-preset"
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      if (name.trim()) {
-                        ctl.savePreset(name.trim())
-                        setSaving(false)
-                      }
-                    }}
-                  >
-                    <input
-                      aria-label="Preset name"
-                      maxLength={40}
-                      placeholder="Name this combination"
-                      value={name}
-                      onChange={(e) => setName(e.currentTarget.value)}
-                    />
-                    <button disabled={!name.trim()}>Save</button>
-                    <small>Saved with this story.</small>
-                  </form>
-                )}
-              </div>
+          <div id="style-detail" className="category-detail">
+            {category === 'graphics' || category === 'data' || category === 'page' ? (
+              <StyleWorkspace
+                category={category}
+                ctl={ctl}
+                input={styleInputs[category] || ''}
+                setInput={(value) => setStyleInputs((old) => ({ ...old, [category]: value }))}
+              />
             ) : (
-              category && (
-                <div className="category-detail" key={category}>
-                  {(['graphics', 'data', 'page'] as string[]).includes(category) ? (
-                    <StyleWorkspace
-                      category={category as Exclude<CustomStyleCategory, 'palette'>}
-                      ctl={ctl}
-                      input={styleInputs[category as CustomStyleCategory] || ''}
-                      setInput={(value) => setStyleInputs((old) => ({ ...old, [category]: value }))}
-                    />
-                  ) : (
-                    <StyleCategories category={category} ctl={ctl} />
-                  )}
-                </div>
-              )
+              <StyleCategories category={category} ctl={ctl} />
             )}
           </div>
         )}
       </div>
       <footer className="control-footer">
-        <span className="eyebrow">{dirty ? 'PREVIEWING' : 'APPLIED'}</span>
-        <button disabled={!dirty} onClick={ctl.resetStyle}>
-          Reset
-        </button>
-        <button className="apply-style" disabled={!dirty} onClick={ctl.applyStyle}>
-          Apply
-        </button>
+        {ctl.styleBefore && (
+          <button className="soft-pill" onClick={ctl.resetStyle}>
+            Undo changes
+          </button>
+        )}
       </footer>
     </section>
+  )
+}
+
+const paperOf = (style: Style) =>
+  style.backdrop === 'gradient'
+    ? gradientCss(style)
+    : style.backdrop === 'image' && style.backdropSrc
+      ? `url(${JSON.stringify(style.backdropSrc)}) center / cover ${style.bg}`
+      : style.bg
+
+/** A theme is easiest to judge on the writer's own first lines. */
+function ThemePage({ style, title, text }: { style: Style; title: string; text: string }) {
+  return (
+    <span
+      className="theme-page"
+      aria-hidden="true"
+      style={
+        { background: paperOf(style), color: style.ink, fontFamily: FONTS[style.bodyFont] } as CSSProperties
+      }
+    >
+      <b style={{ fontFamily: FONTS[style.headerFont] }}>{title || 'Untitled'}</b>
+      <span>{text.slice(0, 220)}</span>
+    </span>
   )
 }

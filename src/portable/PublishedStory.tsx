@@ -73,7 +73,7 @@ export default function PublishedStory({ story }: { story: Publication }) {
             ) : (
               <figure>
                 <ArtifactView output={b.output} style={b.style} fullBleed={b.fullBleed} />
-                <figcaption>{b.output.caption}</figcaption>
+                {b.output.caption && <figcaption>{b.output.caption}</figcaption>}
               </figure>
             )}
             {story.notes[b.id] && (

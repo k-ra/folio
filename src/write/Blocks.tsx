@@ -62,8 +62,7 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
     b.type !== 'magic' &&
     b.type !== 'fancy' &&
     (!!text || b.type !== 'text')
-  const placeholder =
-    i === 0 && !text ? 'Begin.' : !text && (sel || hov) ? 'keep writing, or press + to add a block' : ''
+  const placeholder = i === 0 && !text ? 'Begin.' : ''
 
   return (
     <div
@@ -82,6 +81,8 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
     >
       {showPlus && (
         <button
+          // Keep the caret on the line, so choosing nothing means simply typing on.
+          onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             e.stopPropagation()
             ctl.togglePicker(b.id)
@@ -109,6 +110,7 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
 
       {pickerOpen && (
         <div
+          className="block-choices"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -116,7 +118,6 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
             gap: `8px 28px`,
             minHeight: ctl.lineH,
             fontSize: V.size,
-            animation: 'fadein .2s ease both',
           }}
         >
           {(['magic', 'media', 'padding', 'fancy'] as const).map((t) => (
@@ -136,7 +137,6 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
               {t === 'fancy' ? 'fancy text' : t === 'magic' ? '✳ magic' : t === 'media' ? 'upload' : t}
             </button>
           ))}
-          <span style={{ marginLeft: 'auto', ...mono, opacity: 0.4 }}>OR KEEP TYPING</span>
         </div>
       )}
 
@@ -281,9 +281,10 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
             }}
             onBlur={() => ctl.noteBlur(b.id)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.nativeEvent.isComposing) return
+              if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Escape') {
                 e.preventDefault()
-                e.currentTarget.blur()
+                ctl.leaveNote(b.id)
               }
             }}
             onClick={(e) => e.stopPropagation()}
@@ -309,7 +310,7 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
             }}
             style={{
               ...mono,
-              opacity: noteHeld ? 0.8 : noteAwake ? 0.3 : 0,
+              opacity: noteHeld ? 0.8 : noteAwake ? 0.45 : 0,
               whiteSpace: 'nowrap',
               transition: 'opacity .2s',
             }}

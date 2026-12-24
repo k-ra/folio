@@ -1,12 +1,8 @@
 import type { Attachment, Datum } from '../model/types'
 import { MAX_ATTACHMENT_BYTES } from './limits'
 
-/** CSV/TSV with quoted cells, escaped quotes, CRLF, and a numeric series selected by header. */
-export function parseData(
-  text: string,
-  prompt = '',
-  preferredColumn = '',
-): { points: Datum[]; xLabel: string; yLabel: string } {
+/** CSV/TSV cells with quoted values, escaped quotes and CRLF. The first row holds the headers. */
+export function parseRows(text: string): string[][] {
   const delimiter = text.split(/\r?\n/)[0].includes('\t') ? '\t' : ','
   const rows: string[][] = []
   let row: string[] = [],
@@ -33,7 +29,16 @@ export function parseData(
   }
   if (quoted) throw new Error('An attachment has an unclosed quote. Check the CSV and try again.')
   if (rows.length < 2) throw new Error('Add a CSV or TSV with headers and at least one data row.')
-  const [headers, ...body] = rows
+  return rows
+}
+
+/** One numeric series selected by header, for prompts that name a column. */
+export function parseData(
+  text: string,
+  prompt = '',
+  preferredColumn = '',
+): { points: Datum[]; xLabel: string; yLabel: string } {
+  const [headers, ...body] = parseRows(text)
   const numeric = (v: string | undefined) =>
     v !== undefined && v.trim() !== '' && Number.isFinite(Number(v.replace(/,/g, '')))
   const columns = headers.map((_, i) => i).filter((i) => body.some((r) => numeric(r[i])))

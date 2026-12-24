@@ -6,10 +6,12 @@ export default function PanelResize({
   width,
   resize,
   maxWidth = panelLimit(),
+  label = 'Chat width',
 }: {
   width: number
   resize: (width: number) => void
   maxWidth?: number
+  label?: string
 }) {
   const [dragging, setDragging] = useState(false)
   const clamp = (n: number) => Math.max(260, Math.min(maxWidth, n))
@@ -17,7 +19,7 @@ export default function PanelResize({
     <div
       className={`panel-resize ${dragging ? 'is-dragging' : ''}`}
       role="separator"
-      aria-label="Chat width"
+      aria-label={label}
       aria-orientation="vertical"
       aria-valuemin={260}
       aria-valuemax={maxWidth}

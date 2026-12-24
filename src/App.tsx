@@ -34,9 +34,9 @@ function Workspace({ initialStoryId, owner }: { initialStoryId?: string; owner?:
   const { stories, setStories, upStory, upBlock, ready, saveError, saving } = useStories(owner)
   const cloud = useCloud(owner, stories, setStories, ready)
   const [homeTheme, pickHomeTheme] = useHomeTheme()
-  const [view, setView] = useState<{ kind: 'home' } | { kind: 'write'; id: string; isNew: boolean }>(
-    initialStoryId ? { kind: 'write', id: initialStoryId, isNew: false } : { kind: 'home' },
-  )
+  const [view, setView] = useState<
+    { kind: 'home'; from?: string } | { kind: 'write'; id: string; isNew: boolean }
+  >(initialStoryId ? { kind: 'write', id: initialStoryId, isNew: false } : { kind: 'home' })
 
   const open = useCallback((id: string, isNew: boolean) => {
     window.scrollTo(0, 0)
@@ -49,7 +49,7 @@ function Workspace({ initialStoryId, owner }: { initialStoryId?: string; owner?:
     // Last touched floats to the front of the stack.
     setStories((arr) => [...arr].sort((a, b) => (a.id === active ? -1 : b.id === active ? 1 : 0)))
     window.scrollTo(0, 0)
-    setView({ kind: 'home' })
+    setView({ kind: 'home', from: active })
   }, [view, setStories])
 
   const actions = {
@@ -128,6 +128,7 @@ function Workspace({ initialStoryId, owner }: { initialStoryId?: string; owner?:
         pickTheme={pickHomeTheme}
         ai={ai}
         onOpen={open}
+        returning={view.kind === 'home' ? view.from : undefined}
       />
     </WorkspaceActions.Provider>
   )

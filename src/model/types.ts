@@ -55,6 +55,15 @@ export interface Datum {
   label: string
   value: number
 }
+export interface ChartSpec {
+  file: string
+  /** Column positions in the file; headers can repeat or be blank. */
+  x: number
+  ys: number[]
+  low?: number
+  high?: number
+}
+export type ChartOutput = Extract<ArtifactOutput, { kind: 'chart' }>
 export type ArtifactOutput =
   | {
       kind: 'chart'
@@ -64,6 +73,12 @@ export type ArtifactOutput =
       xLabel: string
       yLabel: string
       demo?: boolean
+      /** Aligned series and gaps. `points` stays the first series for older readers. */
+      labels?: string[]
+      series?: { label: string; values: (number | null)[] }[]
+      band?: { label: string; low: (number | null)[]; high: (number | null)[] }
+      /** Which file and columns drew this, so the Data drawer can keep editing it. */
+      spec?: ChartSpec
     }
   | { kind: 'image'; src: string; caption: string; demo?: boolean }
   | { kind: 'html'; html: string; caption: string; demo?: boolean; reply?: string }
@@ -184,6 +199,8 @@ export interface Story {
   thumb: ThumbKind
   style: Style
   files?: string[]
+  /** Files added in the Data drawer. Charts also keep the file they were drawn from. */
+  datasets?: Attachment[]
   sources?: { label: string; url: string }[]
   blocks: Block[]
   notes: Record<string, string>
@@ -205,7 +222,7 @@ export interface HomeTheme {
 }
 
 export type PanelKind = 'data' | 'style' | 'chat'
-export type Panel = { kind: PanelKind } | { kind: 'block'; id: string }
+export type Panel = { kind: PanelKind; category?: string } | { kind: 'block'; id: string }
 
 export interface ChatFocus {
   id: string

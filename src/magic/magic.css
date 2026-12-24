@@ -83,19 +83,27 @@ button:disabled {
   text-underline-offset: 4px;
 }
 .magic-surface {
-  min-height: 260px;
-  border: 1px solid rgba(128, 128, 128, 0.35);
+  min-height: 0;
   position: relative;
-  transition: border-color 0.18s;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
 }
 .magic-surface.has-artifact {
-  min-height: 0;
-  border-color: transparent;
+  border-radius: 0;
   background: transparent;
 }
 .magic-surface.is-selected,
 .magic-surface:focus-within {
-  border-color: rgba(128, 128, 128, 0.65);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+/* A finished visual sits on the page. Selecting it draws a quiet line just outside it. */
+.magic-surface.has-artifact.is-selected,
+.magic-surface.has-artifact:focus-within {
+  background: transparent;
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
 }
 .magic-surface:focus {
   outline: none;
@@ -141,12 +149,12 @@ button:disabled {
   width: 100%;
 }
 .magic-composer {
-  padding: 26px 28px 20px;
+  padding: 24px 26px 18px;
   display: flex;
   flex-direction: column;
-  min-height: 258px;
+  min-height: 210px;
   box-sizing: border-box;
-  gap: 22px;
+  gap: 18px;
 }
 .magic-prompt {
   font-size: 20px;
@@ -161,33 +169,11 @@ button:disabled {
 .magic-composer-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding-top: 16px;
-}
-.mode-toggle {
-  display: flex;
-  gap: 5px;
-}
-.mode-toggle button {
-  font-size: 11px;
-  padding: 5px 9px;
-  border-radius: 3px;
-  opacity: 0.45;
-  transition:
-    opacity 0.2s,
-    background 0.2s;
-}
-.mode-toggle button[aria-pressed='true'] {
-  opacity: 1;
-  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 .create-button {
-  font-size: 12px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
+  margin-left: auto;
 }
 .magic-attachments {
   display: flex;
@@ -215,12 +201,23 @@ button:disabled {
 }
 .attachment-chip {
   display: inline-flex;
+  align-items: center;
   max-width: 100%;
+  min-height: 28px;
+  box-sizing: border-box;
   overflow-wrap: anywhere;
   gap: 8px;
-  padding: 3px 7px;
-  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-  border-radius: 3px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  animation: settle-in 0.4s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.attachment-chip img {
+  width: 22px;
+  height: 22px;
+  margin-left: -8px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .attachment-chip button {
   margin-left: 3px;
@@ -241,34 +238,106 @@ button:disabled {
   position: absolute;
   bottom: 22px;
   right: 24px;
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.55;
 }
 .artifact-caption {
-  font-size: 10px;
+  grid-column: 1;
+  font-size: 11px;
   line-height: 1.5;
-  opacity: 0.45;
-  margin-top: 8px;
+  opacity: 0.55;
+  margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .artifact-version {
-  display: flex;
-  gap: 16px;
+  display: inline-flex;
   align-items: center;
-  font:
-    9px/1.5 'IBM Plex Mono',
-    monospace;
-  margin-top: 14px;
-  opacity: 0.55;
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.25s;
 }
-.artifact-version span {
-  font-size: 8px;
-  letter-spacing: 0.8px;
+.artifact-version.is-single {
+  display: none;
+}
+.magic-block:hover .artifact-version,
+.magic-block:focus-within .artifact-version,
+.is-selected ~ .artifact-footer .artifact-version {
+  opacity: 1;
+}
+@media (hover: none) {
+  .artifact-version {
+    opacity: 1;
+  }
+}
+.artifact-version > button {
+  width: 24px;
+  height: 28px;
+  text-align: center;
+  font-size: 16px;
+  opacity: 0.6;
+}
+.artifact-version > button:hover:enabled {
+  opacity: 1;
+}
+.version-dots {
+  display: inline-flex;
+}
+.version-dots button {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 28px;
+}
+.version-dots button::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.28;
+  transition:
+    opacity 0.3s,
+    transform 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.version-dots button:disabled {
+  opacity: 1;
+}
+.version-dots button:hover::before {
+  opacity: 0.7;
+}
+.version-dots .is-current::before {
+  opacity: 1;
+  transform: scale(1.35);
+}
+.artifact-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
+  align-items: start;
+  padding-top: 10px;
+}
+.artifact-words {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+.artifact-words:focus {
+  outline: none;
+  opacity: 1;
+}
+.artifact-words::placeholder {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.magic-block:hover .artifact-words::placeholder,
+.artifact-words:focus::placeholder {
+  opacity: 0.45;
 }
 .artifact-reveal {
-  animation: artifact-arrive 0.7s ease both;
+  animation: artifact-arrive 0.8s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 .margin-note {
   position: absolute;
@@ -296,7 +365,7 @@ button:disabled {
   gap: 8px;
   margin-top: 8px;
   padding-top: 5px;
-  font-size: 10px;
+  font-size: 11px;
 }
 .margin-send {
   display: flex;
@@ -500,12 +569,13 @@ summary::-webkit-details-marker {
 @keyframes artifact-arrive {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-.image-background-toggle { font-size: 12px; opacity: .55; margin-top: 12px; }
-.image-background-toggle[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.image-background-toggle {
+  align-self: flex-start;
+}

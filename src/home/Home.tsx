@@ -13,10 +13,11 @@ import AIConnection from '../ai/AIConnection'
 import { DEF_STYLE, EASE_PULL, HOME_THEMES, MONO, SANS, SHADOW, SHEET_BACK } from '../model/constants'
 import { blankStory } from '../model/seed'
 import type { HomeThemeKey, Story } from '../model/types'
-import { clamp, easeInOut, excerptOf, newId, wordCount } from '../model/util'
+import { clamp, dateOf, easeInOut, excerptOf, newId, wordCount } from '../model/util'
+import { useDismiss } from '../ui/useDismiss'
 import FormattedText from '../text/FormattedText'
 import type { TextMark } from '../text/formatting'
-import StoryOpening, { openingSurface, type OpeningSurface } from './StoryOpening'
+import StoryOpening, { StoryReturning, openingSurface, type OpeningSurface } from './StoryOpening'
 import { gradientCss } from '../style/backgrounds'
 import './home.css'
 import InfoActions from '../portable/InfoActions'
@@ -29,6 +30,8 @@ interface Props {
   pickTheme: (k: HomeThemeKey) => void
   ai: AI
   onOpen: (id: string, isNew: boolean) => void
+  /** The story just closed; its page folds back into its sheet. */
+  returning?: string
 }
 
 interface TileRect {
@@ -63,12 +66,21 @@ const thumbOf = (s: Story) => {
   }
 }
 
-export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen }: Props) {
+export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen, returning }: Props) {
   const hb = HOME_THEMES[theme]
   const [p, setP] = useState(0)
   const [hover, setHover] = useState<string | null>(null)
   const [ctx, setCtx] = useState<Ctx | null>(null)
   const [styleOpen, setStyleOpen] = useState(false)
+  const settings = useRef<HTMLDivElement>(null)
+  useDismiss(styleOpen, settings, () => setStyleOpen(false))
+  useEffect(() => {
+    if (!ctx) return
+    const key = (ev: KeyboardEvent) => ev.key === 'Escape' && setCtx(null)
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [ctx])
+  const [folding, setFolding] = useState<OpeningSurface | null>(null)
   const [opening, setOpening] = useState<{
     id: string
     fresh?: Story
@@ -134,7 +146,10 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
   const D = vh * 0.9
   const e = easeInOut(p)
   const L = (a: number, b: number) => a + (b - a) * e
-  const W = Math.min(300, (vw - 96) / 4.2)
+  // A phone holds two stories and the blank sheet at a size you can still read.
+  const small = vw < 640
+  const flying = small ? 2 : 4
+  const W = small ? (vw - 40) / 2.5 : Math.min(300, (vw - 96) / 4.2)
   const step = W - Math.max(18, DECK_OVERLAP * 0.6)
   const H = Math.max(360, vh * 0.62)
   const cx = vw / 2
@@ -200,8 +215,12 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
   }
 
   const deck: SheetVals[] = []
-  if (stories[0]) deck.push(sheetOf(stories[0], slots[0], 0))
-  if (stories[1]) deck.push(sheetOf(stories[1], slots[1], 1))
+  if (small) {
+    if (stories[0]) deck.push(sheetOf(stories[0], slots[1], 0))
+  } else {
+    if (stories[0]) deck.push(sheetOf(stories[0], slots[0], 0))
+    if (stories[1]) deck.push(sheetOf(stories[1], slots[1], 1))
+  }
   deck.push({
     id: 'new',
     isNew: true,
@@ -220,8 +239,19 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
     shadow: SHADOW.sheet,
     textOp: 0.7,
   })
-  if (stories[2]) deck.push(sheetOf(stories[2], slots[3], 2))
-  if (stories[3]) deck.push(sheetOf(stories[3], slots[4], 3))
+  if (small) {
+    if (stories[1]) deck.push(sheetOf(stories[1], slots[3], 1))
+  } else {
+    if (stories[2]) deck.push(sheetOf(stories[2], slots[3], 2))
+    if (stories[3]) deck.push(sheetOf(stories[3], slots[4], 3))
+  }
+
+  useLayoutEffect(() => {
+    const story = stories.find((s) => s.id === returning)
+    const paper = returning && sheetRefs.current.get(returning)
+    if (story && paper) setFolding(openingSurface(paper, thumbOf(story).bg, true))
+  }, [])
+  const folded = useCallback(() => setFolding(null), [])
 
   const lateFade = clamp((p - 0.5) / 0.5)
   const hs = hover && hover !== 'new' ? stories.find((s) => s.id === hover) : undefined
@@ -313,7 +343,7 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
   }
 
   const mono: CSSProperties = {
-    font: `400 10px ${MONO}`,
+    font: `400 11px ${MONO}`,
     letterSpacing: '1.5px',
   }
 
@@ -400,24 +430,10 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
                   {hs.title || 'Untitled'}
                 </div>
                 <div style={{ ...mono, opacity: 0.55 }}>
-                  {hs.date} · {wordCount(hs).toLocaleString()} WORDS
+                  {dateOf(hs)} · {wordCount(hs).toLocaleString()} WORDS
                 </div>
               </>
             )}
-          </div>
-          <div
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 20,
-              textAlign: 'center',
-              ...mono,
-              letterSpacing: '2px',
-              opacity: 0.4,
-            }}
-          >
-            SCROLL FOR ALL
           </div>
         </div>
         {deck.map((s) => (
@@ -520,13 +536,23 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
         <div
           style={{
             display: 'flex',
-            gap: 18,
-            alignItems: 'baseline',
+            gap: 14,
+            alignItems: 'center',
             opacity: navOpacity,
             pointerEvents: p >= 1 ? 'auto' : 'none',
           }}
         >
           <div style={{ font: `400 13px/1 ${SANS}` }}>All stories</div>
+          {navOpacity > 0 && (
+            <button
+              className="library-new"
+              aria-label="Start another"
+              title="New story"
+              onClick={(event) => openStory('new', event.currentTarget)}
+            >
+              +
+            </button>
+          )}
         </div>
         <div
           style={{
@@ -538,7 +564,7 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
             ...mono,
           }}
         >
-          <div>
+          <div ref={settings}>
             <button
               onClick={() => setStyleOpen((v) => !v)}
               title="Style this page"
@@ -606,73 +632,78 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
         <div className="library-grid">
           {stories.map((s, i) => {
             const th = thumbOf(s)
-            const op = i < 4 ? (p >= 1 ? 1 : 0) : lateFade
+            const op = i < flying ? (p >= 1 ? 1 : 0) : lateFade
             return (
-              <button
-                className="library-story"
-                key={s.id}
-                ref={(el) => {
-                  tileRefs.current[i] = el
-                }}
-                aria-label={`Open ${s.title || 'Untitled'}`}
-                onClick={(event) => openStory(s.id, event.currentTarget.firstElementChild as HTMLElement)}
-                onContextMenu={(ev) => ctxOpen(ev, s.id)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 16,
-                  minWidth: 0,
-                  textAlign: 'left',
-                  opacity: op,
-                }}
-              >
-                <div
-                  className="library-paper"
-                  style={{
-                    background: th.bg,
-                    color: th.ink,
-                    boxShadow: SHADOW.tile,
+              <div className="library-item" key={s.id} style={{ opacity: op }}>
+                <button
+                  className="library-story"
+                  ref={(el) => {
+                    tileRefs.current[i] = el
                   }}
-                >
-                  <div className="library-paper-title" style={{ font: `500 12px/1.25 ${SANS}` }}>
-                    <FormattedText text={s.title || 'Untitled'} marks={s.formatting?.title} />
-                  </div>
-                  <div className="library-paper-excerpt" style={{ font: `400 11px/1.6 ${SANS}` }}>
-                    <FormattedText
-                      text={excerptOf(s)}
-                      marks={
-                        s.formatting?.[s.blocks.find((b) => b.type === 'text' && b.text.trim())?.id || '']
-                      }
-                    />
-                  </div>
-                </div>
-                <div
+                  aria-label={`Open ${s.title || 'Untitled'}`}
+                  onClick={(event) => openStory(s.id, event.currentTarget.firstElementChild as HTMLElement)}
+                  onContextMenu={(ev) => ctxOpen(ev, s.id)}
                   style={{
                     display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    gap: 12,
+                    flexDirection: 'column',
+                    gap: 16,
+                    minWidth: 0,
+                    textAlign: 'left',
                     width: '100%',
                   }}
                 >
-                  <div style={{ font: `400 13px/1.3 ${SANS}` }}>{s.title || 'Untitled'}</div>
                   <div
+                    className="library-paper"
                     style={{
-                      font: `400 11px ${SANS}`,
-                      opacity: 0.5,
-                      textTransform: 'capitalize',
-                      flex: 'none',
+                      background: th.bg,
+                      color: th.ink,
+                      boxShadow: SHADOW.tile,
                     }}
                   >
-                    {s.date}
+                    <div className="library-paper-title" style={{ font: `500 12px/1.25 ${SANS}` }}>
+                      <FormattedText text={s.title || 'Untitled'} marks={s.formatting?.title} />
+                    </div>
+                    <div className="library-paper-excerpt" style={{ font: `400 11px/1.6 ${SANS}` }}>
+                      <FormattedText
+                        text={excerptOf(s)}
+                        marks={
+                          s.formatting?.[s.blocks.find((b) => b.type === 'text' && b.text.trim())?.id || '']
+                        }
+                      />
+                    </div>
                   </div>
-                </div>
-              </button>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'baseline',
+                      gap: 12,
+                      width: '100%',
+                    }}
+                  >
+                    <div style={{ font: `400 13px/1.3 ${SANS}` }}>{s.title || 'Untitled'}</div>
+                    <div
+                      style={{
+                        font: `400 11px ${SANS}`,
+                        opacity: 0.5,
+                        textTransform: 'capitalize',
+                        flex: 'none',
+                      }}
+                    >
+                      {dateOf(s).toLowerCase()}
+                    </div>
+                  </div>
+                </button>
+                <button className="library-more" aria-label="Story menu" onClick={(ev) => ctxOpen(ev, s.id)}>
+                  ···
+                </button>
+              </div>
             )
           })}
         </div>
       </div>
 
+      {folding && !opening && <StoryReturning surface={folding} onComplete={folded} />}
       {opening && <StoryOpening surface={opening.surface} onComplete={finishOpening} />}
 
       {/* Context menu */}
@@ -689,15 +720,17 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
           <div
             style={{
               position: 'fixed',
-              left: ctx.x,
-              top: ctx.y,
+              left: Math.max(8, Math.min(ctx.x, window.innerWidth - 270)),
+              top: Math.max(8, Math.min(ctx.y, window.innerHeight - 130)),
               zIndex: 61,
               background: hb.panel,
               color: hb.ink,
               boxShadow: SHADOW.popover,
               padding: '6px 0',
               minWidth: 150,
-              animation: 'fadein .15s ease both',
+              borderRadius: 6,
+              transformOrigin: '0 0',
+              animation: 'open-up .2s cubic-bezier(.22,.8,.24,1) both',
             }}
           >
             {ctx.renaming ? (
@@ -719,7 +752,7 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
                 {[
                   ['Rename', () => setCtx({ ...ctx, renaming: true })],
                   ['Duplicate', ctxDuplicate],
-                  [ctx.confirm ? 'Delete — sure?' : 'Delete', ctxDelete],
+                  [ctx.confirm ? 'Yes, delete it' : 'Delete', ctxDelete],
                 ].map(([label, fn]) => (
                   <button
                     key={label as string}

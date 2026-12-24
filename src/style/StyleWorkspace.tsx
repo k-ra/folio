@@ -5,6 +5,7 @@ import StyleCategories from './StyleCategories'
 import StyleChat from './StyleChat'
 import StyleStudy from './StyleStudy'
 import { categoryStyle } from './chatContract'
+import { Segmented } from '../data/DataPanel'
 
 /** Choose a visual starting point OR work on a custom look, never two competing editors. */
 export default function StyleWorkspace({
@@ -28,13 +29,16 @@ export default function StyleWorkspace({
   }, [making])
   return (
     <div ref={workspace} className="style-workspace">
-      <div className="style-mode" role="group" aria-label="Style workspace">
-        <button aria-pressed={!making} onClick={() => setMaking(false)}>
-          Choose a look
-        </button>
-        <button aria-pressed={making} onClick={() => setMaking(true)}>
-          Make your own
-        </button>
+      <div className="style-mode">
+        <Segmented
+          label="Style workspace"
+          value={making ? 'make' : 'choose'}
+          options={[
+            { id: 'choose', name: 'Choose a look' },
+            { id: 'make', name: 'Make your own' },
+          ]}
+          choose={(id) => setMaking(id === 'make')}
+        />
       </div>
       {making ? (
         <StyleChat category={category} ctl={ctl} input={input} setInput={setInput} />

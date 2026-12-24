@@ -1,0 +1,245 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import whales from '../src/model/samples/right-whale-abundance.csv?raw'
+import App from '../src/App'
+import { DEF_STYLE } from '../src/model/constants'
+import { loadWorkspace, saveWorkspace } from '../src/model/storage'
+import type { MagicBlock, Story } from '../src/model/types'
+import { dateOf } from '../src/model/util'
+import { exportHtml, publication } from '../src/portable/export'
+import { backup, readBackup } from '../src/portable/backup'
+
+vi.mock('../src/model/storage', () => ({ loadWorkspace: vi.fn(), saveWorkspace: vi.fn() }))
+
+const revision = (id: string, output: MagicBlock['revisions'][number]['output'], instruction = '') => ({
+  id,
+  instruction,
+  output,
+  style: { ...DEF_STYLE },
+  sourceNames: ['whales.csv'],
+})
+/** Exactly the shape Folio saved before the Data drawer: no datasets, series, labels, band or spec. */
+const older = (): Story => ({
+  id: 'older',
+  title: 'Saved before',
+  date: 'TODAY',
+  thumb: 'lines',
+  style: { ...DEF_STYLE, bg: '#eef0e6' },
+  blocks: [
+    { id: 'p1', type: 'text', text: 'First paragraph.' },
+    {
+      id: 'chart',
+      type: 'magic',
+      mode: 'data',
+      prompt: 'median by year',
+      status: 'done',
+      attachments: [{ id: 'csv', name: 'whales.csv', kind: 'data', content: whales }],
+      revision: 1,
+      revisions: [
+        revision('r1', {
+          kind: 'chart',
+          points: [
+            { label: '1990', value: 271 },
+            { label: '1991', value: 282 },
+          ],
+          chartStyle: 'line',
+          caption: 'An older chart',
+          xLabel: 'Year',
+          yLabel: 'Median',
+        }),
+        revision(
+          'r2',
+          {
+            kind: 'chart',
+            points: [
+              { label: '1990', value: 271 },
+              { label: '1991', value: 282 },
+            ],
+            chartStyle: 'bar',
+            caption: 'An older chart, as bars',
+            xLabel: 'Year',
+            yLabel: 'Median',
+          },
+          'as bars',
+        ),
+      ],
+    },
+    {
+      id: 'draft',
+      type: 'magic',
+      mode: 'graphics',
+      prompt: 'A half written idea',
+      status: 'prompt',
+      attachments: [],
+      revision: -1,
+      revisions: [],
+    },
+    { id: 'end', type: 'text', text: '' },
+  ],
+  notes: { p1: 'A note in the margin' },
+  chats: { data: [{ me: true, text: 'An earlier question' }] },
+  history: [],
+})
+const blank = (): Story => ({
+  ...older(),
+  id: 'blank',
+  title: '',
+  blocks: [{ id: 'only', type: 'text', text: '' }],
+  notes: {},
+  chats: {},
+})
+
+beforeEach(() => {
+  localStorage.clear()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ configured: false }) }))
+  vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+  )
+  vi.mocked(saveWorkspace).mockReset().mockResolvedValue()
+})
+
+async function open(story: Story) {
+  vi.mocked(loadWorkspace).mockReset().mockResolvedValue([story])
+  const view = render(<App initialStoryId={story.id} />)
+  await waitFor(() => expect(view.container.querySelector('.essay-main')).toBeTruthy())
+  return view
+}
+/** What would be on disk after the last change. */
+async function saved(): Promise<Story> {
+  await act(async () => {
+    await new Promise((done) => setTimeout(done, 200))
+  })
+  const calls = vi.mocked(saveWorkspace).mock.calls
+  return (calls[calls.length - 1][0] as Story[])[0]
+}
+const chartOf = (story: Story) =>
+  story.blocks.find((b): b is MagicBlock => b.type === 'magic' && b.revision >= 0)!
+
+describe('stories saved before this version', () => {
+  it('opens every block with its writing, chart, versions and unfinished prompt', async () => {
+    const { container } = await open(older())
+    expect(screen.getByDisplayValue('A half written idea')).toBeTruthy()
+    expect(screen.getByDisplayValue('An older chart, as bars')).toBeTruthy()
+    expect(container.querySelectorAll('.artifact-chart .chart-bar')).toHaveLength(2)
+    expect(container.textContent).toContain('First paragraph.')
+    expect(container.textContent).toContain('A note in the margin')
+    expect(container.textContent).toContain('VERSION 2 / 2')
+    fireEvent.click(screen.getByRole('button', { name: 'Undo edit' }))
+    expect(screen.getByDisplayValue('An older chart')).toBeTruthy()
+    expect(container.querySelectorAll('.artifact-chart .chart-line')).toHaveLength(1)
+  })
+  it('changes nothing in the saved story just by opening it', async () => {
+    const before = older()
+    await open(older())
+    const after = await saved()
+    expect(after.blocks).toEqual(before.blocks)
+    expect(after.style).toEqual(before.style)
+    expect(after.chats).toEqual(before.chats)
+  })
+  it('round trips old and new stories through a .folio file, and publishes both', async () => {
+    const story = older()
+    expect(readBackup(backup(story)).blocks).toEqual(story.blocks)
+    expect(exportHtml(story)).toContain('An older chart, as bars')
+    expect(exportHtml(story)).not.toContain('datasets')
+  })
+  it('lets an older chart be changed column by column without adding a version', async () => {
+    const { container } = await open(older())
+    fireEvent.mouseDown(container.querySelector('.magic-surface.has-artifact')!)
+    fireEvent.click(container.querySelector('.magic-surface.has-artifact')!)
+    fireEvent.click(screen.getByRole('button', { name: 'Open data' }))
+    const drawer = within(screen.getByRole('region', { name: 'Data' }))
+    expect(drawer.getByRole('button', { name: 'Median' }).getAttribute('aria-pressed')).toBe('true')
+    expect(drawer.queryByRole('button', { name: 'Add to story' })).toBeNull()
+    fireEvent.click(drawer.getByRole('button', { name: 'Range' }))
+    const chart = chartOf(await saved())
+    expect(chart.revisions).toHaveLength(2)
+    expect(chart.revisions[1].output).toMatchObject({
+      caption: 'An older chart, as bars',
+      band: { label: 'Lower95 to Upper95' },
+    })
+    expect(chart.revisions[0]).toEqual((older().blocks[1] as MagicBlock).revisions[0])
+  })
+})
+
+describe('data', () => {
+  it('takes a pasted table, draws it, and puts it in the story in one press', async () => {
+    const { container } = await open(blank())
+    fireEvent.click(screen.getByRole('button', { name: 'Open data' }))
+    const region = screen.getByRole('region', { name: 'Data' })
+    expect(region.textContent).toContain('Drop, paste or choose a CSV')
+    fireEvent.paste(region, { clipboardData: { getData: () => 'City\tVisits\nLisbon\t12\nTaipei\t30\n' } })
+    const drawer = within(region)
+    await waitFor(() => expect(drawer.getByRole('button', { name: 'Add to story' })).toBeTruthy())
+    expect(region.querySelectorAll('.chart-bar')).toHaveLength(2)
+    fireEvent.click(drawer.getByRole('button', { name: 'Add to story' }))
+    expect(container.querySelectorAll('.essay-main .chart-bar')).toHaveLength(2)
+    const story = await saved()
+    expect(story.datasets).toHaveLength(1)
+    expect(chartOf(story).revisions[0].output).toMatchObject({
+      points: [
+        { label: 'Lisbon', value: 12 },
+        { label: 'Taipei', value: 30 },
+      ],
+    })
+    // The same story survives a file round trip, and its unused parts are never published.
+    expect(readBackup(backup(story))).toEqual(story)
+    expect(JSON.stringify(publication({ ...story, blocks: [] }))).not.toContain('Lisbon')
+    // Controls now edit the chart on the page.
+    fireEvent.click(drawer.getByRole('button', { name: 'Line' }))
+    expect(container.querySelectorAll('.essay-main .chart-line')).toHaveLength(1)
+  })
+  it('makes a chart from a magic block with only a file', async () => {
+    const { container } = await open({
+      ...blank(),
+      datasets: [{ id: 'd', name: 'cities.csv', kind: 'data', content: 'City,Visits\nLisbon,12\nTaipei,30' }],
+    })
+    fireEvent.focus(container.querySelector('[data-id="only"]')!)
+    fireEvent.click(screen.getByTitle(/^Add a block/))
+    fireEvent.click(screen.getByRole('button', { name: /magic$/ }))
+    const block = within(container.querySelector('.magic-surface') as HTMLElement)
+    fireEvent.click(block.getByRole('button', { name: 'Data' }))
+    fireEvent.click(block.getByRole('button', { name: 'cities.csv' }))
+    fireEvent.click(block.getByRole('button', { name: 'Create' }))
+    expect(container.querySelectorAll('.essay-main .chart-bar')).toHaveLength(2)
+  })
+})
+
+describe('style', () => {
+  it('saves as it changes, and one press goes back to how it was', async () => {
+    const { container } = await open(older())
+    fireEvent.click(screen.getByRole('button', { name: 'Open style' }))
+    const panel = within(screen.getByRole('region', { name: 'Style panel' }))
+    expect(panel.queryByText('Undo changes')).toBeNull()
+    fireEvent.click(panel.getByRole('button', { name: 'Blueprint' }))
+    expect((await saved()).style.bg).not.toBe('#eef0e6')
+    fireEvent.click(panel.getByRole('button', { name: 'Undo changes' }))
+    expect((await saved()).style).toEqual(older().style)
+    expect(container.querySelector('.theme-page')?.textContent).toContain('Saved before')
+  })
+  it('opens at the look a magic block asks about', async () => {
+    const { container } = await open(older())
+    fireEvent.click(within(container).getByRole('button', { name: /^Look:/ }))
+    expect(screen.getByRole('heading', { name: 'Graphics' })).toBeTruthy()
+  })
+})
+
+describe('writing', () => {
+  it('moves from the title into the first line on Enter', async () => {
+    const { container } = await open(older())
+    const title =
+      container.querySelector<HTMLElement>('[data-id="title"]') || container.querySelector('textarea')!
+    title.focus()
+    fireEvent.keyDown(title, { key: 'Enter' })
+    expect((await saved()).title).toBe('Saved before')
+    expect(document.activeElement).not.toBe(title)
+  })
+  it('dates a story by when it was written, not by the day it is read', () => {
+    const now = new Date(2026, 11, 24, 12)
+    const born = 'b' + new Date(2026, 8, 15, 9).getTime().toString(36) + '0'
+    expect(dateOf({ id: born, date: 'TODAY' }, now)).toMatch(/^15 SEP/)
+    expect(dateOf({ id: 'b' + now.getTime().toString(36) + '0', date: 'TODAY' }, now)).toBe('TODAY')
+    expect(dateOf({ id: 's-notebook', date: 'DEMO' }, now)).toBe('DEMO')
+  })
+})

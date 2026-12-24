@@ -7,7 +7,11 @@ import { readAttachment } from './data'
 import ArtifactView from './ArtifactView'
 import Loading from './Loading'
 import MarginNote from '../write/MarginNote'
-import ArtifactControls, { Attachments, GenerationSelect, LayoutSelect } from './ArtifactControls'
+import ArtifactControls, { Attachments, GenerationSelect, LayoutSelect, Versions } from './ArtifactControls'
+import AIConnection from '../ai/AIConnection'
+import { Segmented } from '../data/DataPanel'
+import { buildChart, readTable, storyFiles, suggest } from '../data/table'
+import Look from '../style/Look'
 import { sourceCaption } from './source'
 
 const MODES: { id: MagicMode; label: string; placeholder: string }[] = [
@@ -58,6 +62,26 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [working, revision])
+  const dataFile = b.mode === 'data' ? b.attachments.find((a) => a.kind === 'data') : undefined
+  // Data already in the story is one press away; nobody uploads the same file twice.
+  const waiting =
+    b.mode === 'data' && !revision
+      ? storyFiles(ctl.story).filter(
+          (f) => !b.attachments.some((a) => a.name === f.name && a.content === f.content),
+        )
+      : []
+  /** A file on its own is enough for a chart. Words ask for more than Folio draws by itself. */
+  const create = () => {
+    if (b.prompt.trim() || !dataFile) return void ctl.magic.generate(b.id)
+    try {
+      const table = readTable(dataFile)
+      const start = suggest(table, dataFile.id)
+      if (!start) throw new Error('This file has no column of numbers to draw.')
+      ctl.drawChart(b.id, dataFile, buildChart(table, start.spec, start.shape))
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not draw that file.')
+    }
+  }
   const attach = async (files: File[]) => {
     setUploadError('')
     try {
@@ -111,15 +135,21 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault()
-                    void ctl.magic.generate(b.id)
+                    create()
                   }
                 }}
                 className="magic-prompt"
               />
-              <Attachments b={b} ctl={ctl} />
+              <Attachments b={b} ctl={ctl}>
+                {waiting.map((file) => (
+                  <button key={file.id} className="soft-pill" onClick={() => ctl.magic.attach(b.id, [file])}>
+                    {file.name}
+                  </button>
+                ))}
+              </Attachments>
               {b.mode === 'image' && (
                 <button
-                  className="image-background-toggle"
+                  className="image-background-toggle soft-pill"
                   aria-pressed={(b.imageBackground || ctl.V.imageBackground) === 'transparent'}
                   onClick={() =>
                     ctl.magic.setImageBackground(
@@ -134,21 +164,18 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
                 </button>
               )}
               <div className="magic-composer-footer">
-                <div className="mode-toggle" role="group" aria-label="Artifact type">
-                  {MODES.map((m) => (
-                    <button
-                      key={m.id}
-                      aria-pressed={b.mode === m.id}
-                      onClick={() => ctl.magic.setMode(b.id, m.id)}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
+                <Segmented
+                  label="Artifact type"
+                  value={b.mode}
+                  options={MODES.map((m) => ({ id: m.id, name: m.label }))}
+                  choose={(mode) => ctl.magic.setMode(b.id, mode)}
+                />
+                <Look mode={b.mode} style={ctl.V} open={ctl.openStyle} />
+                {!ctl.magic.connected && b.mode !== 'data' && <AIConnection invite="Connect AI" />}
                 <button
-                  className="create-button"
-                  disabled={!b.prompt.trim()}
-                  onClick={() => void ctl.magic.generate(b.id)}
+                  className="create-button ink-pill"
+                  disabled={!b.prompt.trim() && !dataFile}
+                  onClick={create}
                 >
                   Create
                 </button>
@@ -165,7 +192,7 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
           </div>
         ) : (
           revision && (
-            <div className="artifact-reveal">
+            <div className="artifact-reveal" key={revision.id}>
               <ArtifactView
                 output={revision.output}
                 style={{ ...ctl.V, strokeWidth: revision.style.strokeWidth }}
@@ -178,6 +205,16 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
       {revision && (
         <>
           <div className="artifact-footer">
+            <AutoTextarea
+              className="artifact-words"
+              aria-label="Caption"
+              data-id={`caption-${b.id}`}
+              placeholder="Caption"
+              value={revision.output.caption}
+              onChange={(e) => ctl.setCaption(b.id, e.currentTarget.value)}
+              onFocus={() => ctl.selectBlock(b.id)}
+            />
+            <Versions b={b} ctl={ctl} />
             <details className="artifact-settings">
               <summary aria-label="Artifact settings">···</summary>
               <div className="artifact-settings-popover" style={{ background: ctl.V.bg }}>
@@ -192,33 +229,35 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
               {sourceCaption(b)}
             </div>
           </div>
-          <MarginNote className="artifact-margin" label="Artifact edit instructions">
-            <AutoTextarea
-              className="prose-input"
-              aria-label="Edit instruction"
-              data-id={`edit-${b.id}`}
-              placeholder="What should change?"
-              value={marginInstruction(b)}
-              onFocus={() => ctl.selectBlock(b.id)}
-              disabled={working}
-              onChange={(e) => ctl.magic.setEdit(b.id, e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                  e.preventDefault()
-                  actOnMargin()
-                }
-              }}
-            />
-            <div className="margin-actions">
-              <button
-                className="margin-send"
-                disabled={working || (unsent && !marginInstruction(b).trim())}
-                onClick={actOnMargin}
-              >
-                {unsent ? 'Send to chat' : 'Open in chat'}
-              </button>
-            </div>
-          </MarginNote>
+          {(ctl.magic.connected || !!marginInstruction(b)) && (
+            <MarginNote className="artifact-margin" label="Artifact edit instructions">
+              <AutoTextarea
+                className="prose-input"
+                aria-label="Edit instruction"
+                data-id={`edit-${b.id}`}
+                placeholder="What should change?"
+                value={marginInstruction(b)}
+                onFocus={() => ctl.selectBlock(b.id)}
+                disabled={working}
+                onChange={(e) => ctl.magic.setEdit(b.id, e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                    e.preventDefault()
+                    actOnMargin()
+                  }
+                }}
+              />
+              <div className="margin-actions">
+                <button
+                  className="margin-send"
+                  disabled={working || (unsent && !marginInstruction(b).trim())}
+                  onClick={actOnMargin}
+                >
+                  {unsent ? 'Send to chat' : 'Open in chat'}
+                </button>
+              </div>
+            </MarginNote>
+          )}
         </>
       )}
       {(b.error || uploadError) && (

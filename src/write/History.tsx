@@ -1,9 +1,10 @@
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { MONO, SANS } from '../model/constants'
 import type { Story, Style } from '../model/types'
 import { fmtWhen } from '../model/util'
 import InfoActions from '../portable/InfoActions'
 import { essayHistory } from '../model/history'
+import { useDismiss } from '../ui/useDismiss'
 
 const mono: CSSProperties = {
   font: `400 10px ${MONO}`,
@@ -20,8 +21,10 @@ interface Props {
 
 export default function History({ story, V, open, toggle, restore }: Props) {
   const hist = essayHistory(story).reverse()
+  const root = useRef<HTMLDivElement>(null)
+  useDismiss(open, root, toggle)
   return (
-    <div className="essay-history">
+    <div className="essay-history" ref={root}>
       <button
         onClick={toggle}
         title="History"
@@ -93,6 +96,8 @@ export default function History({ story, V, open, toggle, restore }: Props) {
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '52px 1fr auto',
+                  width: 'calc(100% + 12px)',
+                  boxSizing: 'border-box',
                   gap: 12,
                   alignItems: 'baseline',
                   textAlign: 'left',

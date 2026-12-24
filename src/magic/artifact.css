@@ -31,7 +31,82 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 10px;
-  opacity: 0.55;
+  align-items: baseline;
+  min-height: 16px;
+  font-size: 11px;
+  opacity: 0.7;
   padding-bottom: 12px;
+}
+/* Leave the corner to the settings control while editing. */
+.magic-surface.has-artifact .chart-heading {
+  padding-right: 36px;
+}
+
+.chart-names {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  min-width: 0;
+}
+.chart-names > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-readout {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stroke-key {
+  flex: none;
+}
+.band-key {
+  width: 16px;
+  height: 8px;
+  background: currentColor;
+  opacity: 0.2;
+}
+/* A chart draws itself once, then moves only when its numbers do. */
+.chart-line {
+  animation: draw-line 1.1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.chart-wash,
+.chart-dot {
+  animation: wash-in 0.9s ease both;
+}
+.chart-dot {
+  animation-delay: 0.35s;
+}
+.chart-bar {
+  animation: grow-bar 0.6s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  transition: fill-opacity 0.2s;
+}
+.choice-card .artifact-chart *,
+.look-face .artifact-chart * {
+  animation: none;
+}
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes wash-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes grow-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media print {
+  .artifact-chart * {
+    animation: none !important;
+  }
 }

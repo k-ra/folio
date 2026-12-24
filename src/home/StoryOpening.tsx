@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { SETTLE, stillness } from '../ui/motion'
 
 export interface OpeningSurface {
   left: number
@@ -99,6 +100,49 @@ export default function StoryOpening({
         overflow: 'hidden',
         cursor: 'progress',
       }}
+    >
+      <div ref={paper} style={{ position: 'absolute', ...surface, transformOrigin: '50% 50%' }} />
+    </div>
+  )
+}
+
+/** The same movement backwards: the page folds into its sheet, and the shelf is usable at once. */
+export function StoryReturning({ surface, onComplete }: { surface: OpeningSurface; onComplete: () => void }) {
+  const paper = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = paper.current
+    if (!element || typeof element.animate !== 'function' || stillness()) {
+      onComplete()
+      return
+    }
+    const sheet = {
+      left: `${surface.left}px`,
+      top: `${surface.top}px`,
+      width: `${surface.width}px`,
+      height: `${surface.height}px`,
+      transform: surface.transform,
+    }
+    const animation = element.animate(
+      [
+        { left: '0px', top: '0px', width: '100vw', height: '100vh', transform: 'none', opacity: 1 },
+        { ...sheet, opacity: 1, offset: 0.8, easing: 'ease-out' },
+        { ...sheet, opacity: 0 },
+      ],
+      { duration: 480, easing: SETTLE, fill: 'both' },
+    )
+    const fallback = window.setTimeout(onComplete, 700)
+    animation.onfinish = onComplete
+    return () => {
+      window.clearTimeout(fallback)
+      animation.onfinish = null
+      animation.cancel()
+    }
+  }, [surface, onComplete])
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="story-returning"
+      style={{ position: 'fixed', inset: 0, zIndex: 15, overflow: 'hidden', pointerEvents: 'none' }}
     >
       <div ref={paper} style={{ position: 'absolute', ...surface, transformOrigin: '50% 50%' }} />
     </div>

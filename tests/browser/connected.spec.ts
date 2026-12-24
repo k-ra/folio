@@ -30,7 +30,9 @@ test('connected generation carries prior output and instructions; failure and re
   await expect(artifact.getByLabel('Edit instruction', { exact: true })).toBeVisible()
   await expect(artifact.getByRole('button', { name: 'Open in chat', exact: true })).toBeVisible()
   // Frame-internal actionability does not account for its outer reveal animation.
-  await artifact.locator('.artifact-reveal').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  await artifact
+    .locator('.artifact-reveal')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   await page.frameLocator('.artifact-frame').getByRole('button', { name: 'Try the artifact' }).click()
   await expect(page.frameLocator('.artifact-frame').getByRole('button', { name: 'It works' })).toBeVisible()
   for (const side of ['top', 'right', 'bottom', 'left']) {
@@ -40,7 +42,6 @@ test('connected generation carries prior output and instructions; failure and re
   await artifact.getByLabel('Edit instruction', { exact: true }).fill('Make it more spacious')
   await artifact.getByRole('button', { name: 'Send to chat', exact: true }).click()
   await artifact.getByLabel('Artifact settings', { exact: true }).click()
-  await artifact.getByText('Versions', { exact: true }).click()
   await expect(artifact.locator('.artifact-version')).toContainText('VERSION 2 / 2')
   await expect(artifact.getByRole('button', { name: 'Open in chat', exact: true })).toBeVisible()
   expect(requests[1].previous?.caption).toBe(requests[0].instruction)
@@ -80,7 +81,9 @@ test('interactive artifacts cannot reach the parent or make network requests', a
   await page.getByLabel('Generation provider').first().selectOption('live')
   await page.getByLabel('Prompt settings', { exact: true }).click()
   await page.getByRole('button', { name: 'Create', exact: false }).click()
-  await expect(page.frameLocator('.artifact-frame').locator('#result')).toHaveText('Parent blocked; network blocked')
+  await expect(page.frameLocator('.artifact-frame').locator('#result')).toHaveText(
+    'Parent blocked; network blocked',
+  )
   expect(reachedNetwork).toBe(false)
   await expect(page.getByPlaceholder('Untitled', { exact: true })).toHaveValue('Listening before translating')
 })

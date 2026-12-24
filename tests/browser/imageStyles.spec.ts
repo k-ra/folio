@@ -71,11 +71,10 @@ for (const width of [1440, 390, 320]) {
     })
     await panel.getByRole('button', { name: 'Back to Style', exact: true }).click()
     await expect(panel.getByRole('button', { name: 'Images', exact: true })).toContainText('Garden press')
-    await expect(panel.getByAltText('Garden press style reference')).toBeVisible()
-    await panel.getByRole('button', { name: 'Apply', exact: true }).click()
+    await expect(panel.locator('[data-category="image"] .look-face img')).toBeVisible()
     await panel.getByRole('button', { name: 'Images', exact: true }).click()
     await panel.getByRole('button', { name: 'Cobalt atlas', exact: true }).click()
-    await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+    await panel.getByRole('button', { name: 'Undo changes', exact: true }).click()
     await expect(panel.getByRole('button', { name: 'Garden press', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -110,7 +109,6 @@ test('a saved image recipe persists while a custom direction is not mislabeled a
   const panel = page.getByRole('region', { name: 'Style panel', exact: true })
   await panel.getByRole('button', { name: 'Images', exact: true }).click()
   await panel.getByRole('button', { name: 'Cobalt atlas', exact: true }).click()
-  await panel.getByRole('button', { name: 'Apply', exact: true }).click()
   await panel.getByRole('button', { name: 'Close style', exact: true }).click()
   await expect(page.locator('.essay-header')).toContainText('WORDS · SAVED')
   await page.reload()

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { MagicBlock } from '../model/types'
 import type { WriteCtl } from '../write/ctl'
 import { readAttachment } from './data'
@@ -41,12 +41,13 @@ export function GenerationSelect({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
   )
 }
 
-export function Attachments({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
+export function Attachments({ b, ctl, children }: { b: MagicBlock; ctl: WriteCtl; children?: ReactNode }) {
   const [error, setError] = useState('')
   return (
     <div className="magic-attachments">
       {b.attachments.map((a) => (
         <span key={a.id} className="attachment-chip">
+          {a.kind === 'image' && <img src={a.content} alt="" />}
           {a.name}
           <button
             disabled={b.status === 'rendering'}
@@ -79,7 +80,43 @@ export function Attachments({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
           }}
         />
       </label>
+      {children}
       {error && <div role="alert">{error}</div>}
+    </div>
+  )
+}
+
+/** One dot for every version, beside the visual they change. */
+export function Versions({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
+  const working = b.status === 'rendering'
+  const go = (to: number) => ctl.magic.restore(b.id, to)
+  return (
+    <div className={`artifact-version${b.revisions.length < 2 ? ' is-single' : ''}`}>
+      <button aria-label="Undo edit" disabled={b.revision < 1 || working} onClick={() => go(b.revision - 1)}>
+        ‹
+      </button>
+      <span className="version-dots" aria-hidden="true">
+        {b.revisions.map((r, i) => (
+          <button
+            key={r.id}
+            tabIndex={-1}
+            title={r.instruction || `Version ${i + 1}`}
+            className={i === b.revision ? 'is-current' : undefined}
+            disabled={working || i === b.revision}
+            onClick={() => go(i)}
+          />
+        ))}
+      </span>
+      <button
+        aria-label="Redo"
+        disabled={b.revision >= b.revisions.length - 1 || working}
+        onClick={() => go(b.revision + 1)}
+      >
+        ›
+      </button>
+      <span className="ai-accessible-help">
+        VERSION {b.revision + 1} / {b.revisions.length}
+      </span>
     </div>
   )
 }
@@ -109,26 +146,6 @@ export default function ArtifactControls({ b, ctl }: { b: MagicBlock; ctl: Write
         >
           Regenerate
         </button>
-      </details>
-      <details>
-        <summary>Versions</summary>
-        <div className="artifact-version">
-          <button
-            disabled={b.revision < 1 || working}
-            onClick={() => ctl.magic.restore(b.id, b.revision - 1)}
-          >
-            Undo edit
-          </button>
-          <span>
-            VERSION {b.revision + 1} / {b.revisions.length}
-          </span>
-          <button
-            disabled={b.revision >= b.revisions.length - 1 || working}
-            onClick={() => ctl.magic.restore(b.id, b.revision + 1)}
-          >
-            Redo
-          </button>
-        </div>
       </details>
       {ctl.story.notes[b.id] && (
         <details>

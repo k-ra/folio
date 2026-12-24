@@ -43,7 +43,7 @@ async function category(page: Page, name: string) {
 }
 
 for (const width of [1440, 390]) {
-  test(`custom styles refine, survive Apply/reload, and reach real-data generation at ${width}px`, async ({
+  test(`custom styles refine, survive reload, and reach real-data generation at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 })
@@ -91,7 +91,6 @@ for (const width of [1440, 390]) {
     await expect(panel.getByRole('log')).not.toContainText('A living particle world')
     await panel.getByText('Earlier refinements', { exact: true }).click()
     await page.screenshot({ path: `test-results/custom-style-${width}.png` })
-    await panel.getByRole('button', { name: 'Apply', exact: true }).click()
     await panel.getByRole('button', { name: 'Close style' }).click()
     await expect(page.getByText(/WORDS · SAVED/)).toBeVisible()
     await page.reload()
@@ -112,7 +111,9 @@ for (const width of [1440, 390]) {
   })
 }
 
-test('unified background and ink conversation previews, resets, and closing revokes its changes', async ({ page }) => {
+test('unified background and ink conversation previews, resets, and closing revokes its changes', async ({
+  page,
+}) => {
   await page.route('**/api/magic/status', (r) => r.fulfill({ json: { configured: true } }))
   await page.route('**/api/style', (r) => r.fulfill({ json: { ...result, sample: '', css: '' } }))
   await page.goto('/?qa=essay')
@@ -120,7 +121,7 @@ test('unified background and ink conversation previews, resets, and closing revo
   await panel.getByLabel('Custom style message').fill('Sea ink on warm paper')
   await panel.getByRole('button', { name: 'Make a preview' }).click()
   await expect(page.locator('.writing-page')).toHaveCSS('color', 'rgb(34, 51, 68)')
-  await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+  await panel.getByRole('button', { name: 'Undo changes', exact: true }).click()
   await expect(panel.getByRole('log')).toHaveCount(0)
   await expect(page.locator('.writing-page')).toHaveCSS('color', 'rgb(17, 17, 17)')
   await panel.getByLabel('Custom style message').fill('Try again')
@@ -153,7 +154,6 @@ test('the maker is reversible, preserves drafts between modes, and never require
   await expect(panel.getByRole('heading', { name: 'Study 1' })).toBeVisible()
   await panel.getByRole('button', { name: 'Undo last refinement' }).click()
   await expect(panel.getByRole('heading', { name: 'What do you have in mind?' })).toBeVisible()
-  await expect(panel.getByRole('button', { name: 'Apply', exact: true })).toBeDisabled()
   // Begin again; undoing an initial preview must not leave hidden direction/history behind.
   requests.length = 0
   await panel.getByLabel('Custom style message').fill('Orbital paths that react to touch')
@@ -179,9 +179,7 @@ test('the maker is reversible, preserves drafts between modes, and never require
   await panel.getByLabel('Custom style message').scrollIntoViewIfNeeded()
   await panel.screenshot({ path: 'test-results/style-maker-short-320.png' })
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
-  const apply = await panel.getByRole('button', { name: 'Apply', exact: true }).boundingBox()
-  expect(apply!.y + apply!.height).toBeLessThanOrEqual(640)
-  await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+  await panel.getByRole('button', { name: 'Undo changes', exact: true }).click()
   await expect(panel.getByRole('button', { name: 'Undo last refinement' })).toHaveCount(0)
 })
 
@@ -207,15 +205,14 @@ test('reset and leaving a category reject late responses and preserve unsent tex
   await panel.getByRole('button', { name: 'Make your own' }).click()
   await expect(panel.getByLabel('Custom style message')).toHaveValue('Radial, please')
   await expect(panel.getByRole('log')).toHaveCount(0)
-  // A real draft change enables Reset while the next request is pending.
+  // A real draft change offers Undo while the next request is pending.
   await panel.getByRole('button', { name: 'Choose a look' }).click()
   await panel.getByRole('button', { name: 'Bars', exact: true }).click()
   await panel.getByRole('button', { name: 'Make your own' }).click()
   await panel.getByRole('button', { name: 'Make a preview' }).click()
   await expect.poll(() => attempts).toBe(2)
-  await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+  await panel.getByRole('button', { name: 'Undo changes', exact: true }).click()
   await expect(panel.getByLabel('Custom style message')).toBeEnabled()
   release?.()
   await expect(panel.getByRole('log')).toHaveCount(0)
-  await expect(panel.getByRole('button', { name: 'Apply', exact: true })).toBeDisabled()
 })

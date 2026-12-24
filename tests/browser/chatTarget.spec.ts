@@ -68,7 +68,6 @@ for (const width of [1440, 390]) {
     await page.screenshot({ path: `test-results/connected-artifact-chat-${width}.png` })
     await chat.getByRole('button', { name: 'Close chat panel' }).click()
     await block.getByLabel('Artifact settings', { exact: true }).click()
-    await block.getByText('Versions', { exact: true }).click()
     await block.getByRole('button', { name: 'Undo edit', exact: true }).click()
     await expect(block.getByRole('img', { name: '2024: 384', exact: true })).toBeVisible()
     await expect(block.getByLabel('Edit instruction', { exact: true })).not.toHaveValue(instruction)

@@ -16,7 +16,7 @@ import {
 import './connection.css'
 
 /** One opt-in control, inline at home and in a small dialog inside the workshop. */
-export default function AIConnection({ inline = false }: { inline?: boolean }) {
+export default function AIConnection({ inline = false, invite }: { inline?: boolean; invite?: string }) {
   const connection = useConnection()
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -64,10 +64,14 @@ export default function AIConnection({ inline = false }: { inline?: boolean }) {
     >
       <div className="ai-connection-line">
         <div className="ai-choice" role="group" aria-label="AI preference">
-          <button type="button" aria-pressed={enabled} onClick={() => {
-            if (!resumeAI()) setChoosing(true)
-            else reset()
-          }}>
+          <button
+            type="button"
+            aria-pressed={enabled}
+            onClick={() => {
+              if (!resumeAI()) setChoosing(true)
+              else reset()
+            }}
+          >
             AI
           </button>
           <button
@@ -112,16 +116,31 @@ export default function AIConnection({ inline = false }: { inline?: boolean }) {
                 autoFocus
                 aria-invalid={!!error}
               />
-              {draft.trim() ? <button type="submit">Save</button> : hasRememberedApiKey() ? (
-                <button type="button" onClick={() => { forgetApiKey(); reset() }}>Forget</button>
-              ) : <button type="submit" disabled>Save</button>}
+              {draft.trim() ? (
+                <button type="submit">Save</button>
+              ) : hasRememberedApiKey() ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    forgetApiKey()
+                    reset()
+                  }}
+                >
+                  Forget
+                </button>
+              ) : (
+                <button type="submit" disabled>
+                  Save
+                </button>
+              )}
             </div>
             <span id={id + '-privacy'} className="ai-accessible-help">
-              Saved only in this browser, separately for each signed-in account and provider. Google sign-in does not
-              encrypt or sync the key. Anyone with access to this browser or site scripts may read it.
-              Explicit AI requests send the key and relevant content through this site’s server to {providerName}.
-              Anthropic supports chat and code-based visuals here; image generation and web research require OpenAI.
-              Use a deployment you trust. API charges apply. The key is never saved with stories or exports.
+              Saved only in this browser, separately for each signed-in account and provider. Google sign-in
+              does not encrypt or sync the key. Anyone with access to this browser or site scripts may read
+              it. Explicit AI requests send the key and relevant content through this site’s server to{' '}
+              {providerName}. Anthropic supports chat and code-based visuals here; image generation and web
+              research require OpenAI. Use a deployment you trust. API charges apply. The key is never saved
+              with stories or exports.
             </span>
           </>
         )}
@@ -150,12 +169,12 @@ export default function AIConnection({ inline = false }: { inline?: boolean }) {
     <>
       <button
         type="button"
-        className="ai-connect"
-        aria-label="AI settings"
+        className={invite ? 'soft-pill ai-invite' : `ai-connect${connected ? '' : ' is-off'}`}
+        aria-label={invite ? undefined : 'AI settings'}
         onClick={() => dialog.current?.showModal()}
       >
-        {connected ? 'AI' : 'NO AI'}
-        {connected && (
+        {invite || (connected ? 'AI' : 'NO AI')}
+        {connected && !invite && (
           <span className={`ai-indicator${failed ? ' ai-indicator-error' : ''}`} title={statusTitle}>
             {failed ? '!' : '●'}
           </span>

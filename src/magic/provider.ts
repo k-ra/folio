@@ -30,7 +30,9 @@ function dataOutput(r: GenerateRequest): ArtifactOutput {
   const file = r.attachments.find((a) => a.kind === 'data')
   const previous = r.previous?.kind === 'chart' ? r.previous : undefined
   if (!file && !previous) throw new Error('Attach your CSV or TSV to draw from real data.')
-  const parsed = file ? parseData(file.content, r.instruction, previous?.yLabel) : previous!
+  // A chart made in the Data drawer already knows its columns; keep them when only its look changes.
+  const parsed =
+    file && !previous?.spec ? parseData(file.content, r.instruction, previous?.yLabel) : previous!
   const style = /\bbar/.test(r.instruction.toLowerCase())
     ? 'bar'
     : /\barea/.test(r.instruction.toLowerCase())

@@ -1,9 +1,11 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
@@ -12,7 +14,17 @@ import { connectedChat } from '../ai/connected'
 import AIConnection from '../ai/AIConnection'
 import { DEFAULT_FILES, DEF_STYLE, FONTS, MONO, SANS } from '../model/constants'
 import type { StoryUpdater } from '../model/store'
-import type { Block, BlockType, ChatFocus, Panel as PanelT, Story, Style } from '../model/types'
+import type {
+  Attachment,
+  Block,
+  BlockType,
+  ChartOutput,
+  ChatFocus,
+  MagicBlock,
+  Panel as PanelT,
+  Story,
+  Style,
+} from '../model/types'
 import { hexToRgb, textBlock as T, wordCount } from '../model/util'
 import AutoTextarea from '../ui/AutoTextarea'
 import Backdrop from './Backdrop'
@@ -36,6 +48,11 @@ import { storyText } from '../portable/backup'
 import { withFormatting, sliceMarks, type TextMark } from '../text/formatting'
 import { ClipSelection, useIndexStudy } from './IndexStudy'
 import { offlineChatReply } from '../model/samples/chatPlayground'
+import { readAttachment } from '../magic/data'
+import { validateAttachments } from '../magic/limits'
+import { fileInUse, readTable, storyFiles } from '../data/table'
+import { sameStyle } from '../style/presets'
+import { PANEL_MS, stillness, useGlide } from '../ui/motion'
 
 interface Props {
   story: Story
@@ -92,7 +109,7 @@ export default function Write({
     pasting.current = false
     return pasted ? 'Pasted' : undefined
   }
-  const [draft, setDraftState] = useState<Style | null>(null)
+  const [styleBefore, setStyleBefore] = useState<Style | null>(null)
   // Keep unsent drafts with their conversations when selection changes the target.
   const [chatDrafts, setChatDrafts] = useState<Record<string, string>>({})
   const chatKey = panel?.kind === 'block' ? panel.id : panel?.kind || 'chat'
@@ -115,16 +132,36 @@ export default function Write({
   const mergeUndo = useRef<{ before: Story; after: Story; id: string }[]>([])
   storyRef.current = story
 
-  const S: Style = { ...DEF_STYLE, ...story.style }
-  const V: Style = panel?.kind === 'style' && draft ? draft : S
-  const magic = useMagic(story, V, upStory, (id) => openArtifactChat(id))
-  const fancy = useFancy(story, V, upStory, (id) => openArtifactChat(id))
+  // A stable object: open style conversations compare it to notice real changes.
+  const S: Style = useMemo(() => ({ ...DEF_STYLE, ...story.style }), [story.style])
+  const V = S
+  const draft = panel?.kind === 'style' ? S : null
+  const glide = useGlide('.essay-content [data-block-id]')
+  /** Finished visuals change height, so the writing around them moves with them. */
+  const upArtifact = (fn: StoryUpdater, why?: string) => {
+    if (why) glide()
+    upStory(fn, why)
+  }
+  const magic = useMagic(story, V, upArtifact, (id) => openArtifactChat(id))
+  const fancy = useFancy(story, V, upArtifact, (id) => openArtifactChat(id))
   const files = story.files || DEFAULT_FILES
   const card = V.paper === 'card'
   const bdOn = V.backdrop !== 'none'
   const [r, g, b] = hexToRgb(V.bg)
   const lineH = Math.round(V.size * 1.75)
   const panelOpen = !!panel
+  // Keep the closing drawer drawn while it slides away, then let it go.
+  const [leaving, setLeaving] = useState<PanelT | null>(null)
+  useEffect(() => {
+    if (panel) {
+      setLeaving(panel)
+      return
+    }
+    const timer = setTimeout(() => setLeaving(null), stillness() ? 0 : PANEL_MS)
+    return () => clearTimeout(timer)
+  }, [panel])
+  const drawn = panel || leaving
+  const drawnKind = isChatPanel(drawn) ? 'chat' : drawn?.kind
 
   useEffect(() => {
     document.body.style.background = V.bg
@@ -166,32 +203,32 @@ export default function Write({
   const togglePanel = (kind: 'data' | 'style' | 'chat') => {
     const same = kind === 'chat' ? isChatPanel(panel) : panel?.kind === kind
     if (!same) setPanelWidth(DEFAULT_PANEL_WIDTH)
-    if (kind === 'style' && !same) setDraftState({ ...DEF_STYLE, ...storyRef.current.style })
+    if (kind === 'style' && !same) setStyleBefore(S)
     setPanel(same ? null : kind === 'chat' ? chatTarget(storyRef.current, chatFocus?.id) : { kind })
   }
-  const setDraft = (patch: Partial<Style>) => setDraftState((d) => ({ ...(d || S), ...patch }))
+  const openStyle = (category: string) => {
+    if (panel?.kind !== 'style') {
+      setPanelWidth(DEFAULT_PANEL_WIDTH)
+      setStyleBefore(S)
+    }
+    setPanel({ kind: 'style', category })
+  }
+  /** Style saves as it changes. Changes close together share one entry in the story's history. */
+  const setDraft = (patch: Partial<Style>) =>
+    upStory((s) => ({ ...s, style: { ...DEF_STYLE, ...s.style, ...patch } }))
   const pickBackdropImage = (f: File) => {
     const rd = new FileReader()
-    rd.onload = () =>
-      setDraftState((d) => ({
-        ...(d || S),
-        backdrop: 'image',
-        backdropSrc: String(rd.result),
-        paper: 'card',
-      }))
+    rd.onload = () => setDraft({ backdrop: 'image', backdropSrc: String(rd.result), paper: 'card' })
     rd.readAsDataURL(f)
   }
-  const applyStyle = () => {
-    if (!draft) return
-    const d = draft
-    upStory((s) => ({ ...s, style: { ...d } }), 'Restyled')
+  const resetStyle = () => {
+    if (styleBefore) upStory((s) => ({ ...s, style: styleBefore }), 'Restyled')
   }
-  const resetStyle = () => setDraftState({ ...S })
   const savePreset = (name: string) =>
     upStory(
       (s) => ({
         ...s,
-        presets: [...(s.presets || []), { id: newId(), name, style: { ...(draft || S) } }],
+        presets: [...(s.presets || []), { id: newId(), name, style: { ...S } }],
       }),
       'Preset saved',
     )
@@ -242,8 +279,8 @@ export default function Write({
       if (panel.kind === 'chat' && story.chatSettings?.browsing && !magic.connected)
         throw new Error('Connect an OpenAI API key in AI settings to browse the web.')
       if (panel.kind === 'style') {
-        const res = await ai.restyle(text, draft || S)
-        setDraftState((d) => ({ ...(d || S), ...res.patch }))
+        const res = await ai.restyle(text, S)
+        setDraft(res.patch)
         reply = res.explanation
       } else if (magic.connected) {
         reply = await connectedChat(
@@ -316,6 +353,7 @@ export default function Write({
     setSel(bid)
   }
   const pickType = (bid: string, t: Exclude<BlockType, 'text' | 'graphic'>) => {
+    glide()
     upStory((s) => {
       const blocks = s.blocks.map((x): Block => {
         if (x.id !== bid) return x
@@ -353,6 +391,11 @@ export default function Write({
     if (!blk) return
     const el = e.currentTarget
     if (e.nativeEvent.isComposing) return
+    if (e.key === 'Escape' && picker) {
+      e.preventDefault()
+      setPicker(null)
+      return
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && mergeUndo.current.length) {
       const undo = mergeUndo.current[mergeUndo.current.length - 1]
       if (
@@ -417,9 +460,12 @@ export default function Write({
       setFocusId(merged.target)
       setSel(merged.target)
       setPicker(null)
-    } else if (e.key === 'ArrowUp' && el.selectionStart === 0 && i > 0) {
+    } else if (e.key === 'ArrowUp' && el.selectionStart === 0) {
       const p = s.blocks[i - 1]
-      if (p.type === 'text' || p.type === 'fancy') {
+      if (!p) {
+        e.preventDefault()
+        setFocusId('title')
+      } else if (p.type === 'text' || p.type === 'fancy') {
         e.preventDefault()
         setFocusId(p.id)
         setSel(p.id)
@@ -432,6 +478,43 @@ export default function Write({
         setSel(n.id)
       }
     }
+  }
+  /** Enter leaves the title for the story; Shift+Enter still breaks a long title. */
+  const titleKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return
+    const el = e.currentTarget
+    const leaving =
+      (e.key === 'Enter' && !e.shiftKey) || (e.key === 'ArrowDown' && el.selectionStart === el.value.length)
+    if (!leaving) return
+    e.preventDefault()
+    const first = storyRef.current.blocks[0]
+    caret.current = 0
+    if (first?.type === 'text' || first?.type === 'fancy') {
+      setFocusId(first.id)
+      setSel(first.id)
+    } else if (e.key === 'Enter') {
+      const opening = T('')
+      upStory((s) => ({ ...s, blocks: [opening, ...s.blocks] }))
+      setFocusId(opening.id)
+      setSel(opening.id)
+    }
+  }
+  /** Pressing the empty page under the last line picks the writing back up. */
+  const continueBelow = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return
+    const last = storyRef.current.blocks[storyRef.current.blocks.length - 1]
+    if (!last) return
+    const row = e.currentTarget.querySelector(`[data-block-id="${last.id}"]`)
+    if (!row || e.clientY <= row.getBoundingClientRect().bottom) return
+    if (last.type === 'text') {
+      setFocusId(last.id)
+      setSel(last.id)
+      return
+    }
+    const next = T('')
+    upStory((s) => ({ ...s, blocks: [...s.blocks, next] }))
+    setFocusId(next.id)
+    setSel(next.id)
   }
   const openArtifactChat = (bid: string) => {
     if (!isChatPanel(panel)) setPanelWidth(DEFAULT_PANEL_WIDTH)
@@ -453,6 +536,7 @@ export default function Write({
   const deleteBlock = (bid: string) => {
     magic.cancel(bid)
     fancy.cancel(bid)
+    glide()
     upStory((s) => {
       const blocks = s.blocks.filter((x) => x.id !== bid)
       const formatting = withFormatting(withFormatting(s.formatting, bid, '', []), 'n-' + bid, '', [])
@@ -481,6 +565,12 @@ export default function Write({
       }),
       editLabel(),
     )
+  /** Finishing a note hands the caret back to the line it belongs to. */
+  const leaveNote = (bid: string) => {
+    const block = storyRef.current.blocks.find((b) => b.id === bid)
+    if (block?.type === 'text') setFocusId(bid)
+    else (document.activeElement as HTMLElement | null)?.blur()
+  }
   const noteBlur = (bid: string) => {
     if ((storyRef.current.notes[bid] || '').trim()) return
     upStory((s) => {
@@ -493,7 +583,157 @@ export default function Write({
       }
     })
   }
+  // ---- data
+  const keepFiles = (files: Attachment[]) => {
+    const held = storyFiles(storyRef.current)
+    const fresh = files.filter((f) => !held.some((h) => h.name === f.name && h.content === f.content))
+    if (fresh.length) upStory((s) => ({ ...s, datasets: [...(s.datasets || []), ...fresh] }))
+    return files.map((f) => held.find((h) => h.name === f.name && h.content === f.content) || f)
+  }
+  const addFiles = async (files: File[]) => {
+    const read = await Promise.all(files.map(readAttachment))
+    if (read.some((f) => f.kind !== 'data')) throw new Error('Data takes CSV or TSV files.')
+    read.forEach((f) => validateAttachments([f]))
+    read.forEach(readTable) // A file that cannot be read is refused before it joins the story.
+    return keepFiles(read)
+  }
+  const addTable = (text: string) => {
+    const file: Attachment = { id: crypto.randomUUID(), name: 'Pasted table', kind: 'data', content: text }
+    validateAttachments([file])
+    readTable(file)
+    return keepFiles([file])[0]
+  }
+  const removeFile = (file: Attachment) => {
+    if (fileInUse(storyRef.current, file)) return
+    upStory((s) => ({ ...s, datasets: (s.datasets || []).filter((f) => f.id !== file.id) }))
+  }
+  /** New visuals land where the writer is: on the empty line, or after the chosen block. */
+  const placeBlock = (block: MagicBlock, why?: string) => {
+    glide()
+    const at = chatFocus?.id || sel
+    upStory((s) => {
+      const blocks = [...s.blocks]
+      let i = blocks.findIndex((b) => b.id === at)
+      if (i < 0) i = blocks.length - 1
+      const here = blocks[i]
+      if (here?.type === 'text' && !here.text && s.notes[here.id] === undefined) blocks.splice(i, 1, block)
+      else blocks.splice(++i, 0, block)
+      if (i === blocks.length - 1) blocks.push(T(''))
+      return { ...s, blocks }
+    }, why)
+    setSel(block.id)
+    setChatFocus({ id: block.id })
+    setPicker(null)
+    requestAnimationFrame(() =>
+      document
+        .querySelector(`[data-block-id="${block.id}"]`)
+        ?.scrollIntoView?.({ block: 'nearest', behavior: stillness() ? 'auto' : 'smooth' }),
+    )
+  }
+  const drawChart = (bid: string, file: Attachment, output: ChartOutput) => {
+    glide()
+    upBlock(
+      bid,
+      (b) =>
+        b.type === 'magic'
+          ? {
+              ...b,
+              status: 'done',
+              error: undefined,
+              revision: 0,
+              revisions: [
+                {
+                  id: newId(),
+                  instruction: '',
+                  output,
+                  style: V,
+                  provider: 'preview',
+                  sourceNames: [file.name],
+                },
+              ],
+            }
+          : b,
+      'Chart added',
+    )
+    setSel(bid)
+    setChatFocus({ id: bid })
+    if (panel?.kind !== 'data') setPanelWidth(DEFAULT_PANEL_WIDTH)
+    setPanel({ kind: 'data' })
+  }
+  const placeChart = (file: Attachment, output: ChartOutput) =>
+    placeBlock(
+      {
+        ...newMagicBlock(newId()),
+        mode: 'data',
+        status: 'done',
+        attachments: [file],
+        revision: 0,
+        revisions: [
+          { id: newId(), instruction: '', output, style: V, provider: 'preview', sourceNames: [file.name] },
+        ],
+      },
+      'Chart added',
+    )
+  /** Choosing columns redraws the same version; only edits by prompt add new ones. */
+  const redrawChart = (bid: string, file: Attachment, output: ChartOutput) =>
+    upBlock(
+      bid,
+      (b) =>
+        b.type === 'magic' && b.revisions[b.revision]
+          ? {
+              ...b,
+              attachments: [file, ...b.attachments.filter((a) => a.kind !== 'data')],
+              revisions: b.revisions.map((r, i) =>
+                i === b.revision ? { ...r, output, sourceNames: [file.name] } : r,
+              ),
+            }
+          : b,
+      'Chart',
+    )
+  const askForChart = (file: Attachment, text: string) => {
+    const block: MagicBlock = {
+      ...newMagicBlock(newId()),
+      mode: 'data',
+      prompt: text,
+      provider: 'connected',
+      attachments: [file],
+    }
+    placeBlock(block, 'Chart added')
+    setAsking(block.id)
+  }
+  // Generation reads the saved story, so it starts once the new block is part of it.
+  const [asking, setAsking] = useState<string | null>(null)
+  useEffect(() => {
+    if (!asking || !story.blocks.some((b) => b.id === asking)) return
+    setAsking(null)
+    void magic.generate(asking)
+  }, [asking, story.blocks])
+  const setCaption = (bid: string, caption: string) =>
+    upBlock(
+      bid,
+      (b) =>
+        b.type === 'magic'
+          ? {
+              ...b,
+              revisions: b.revisions.map((r, i) =>
+                i === b.revision ? { ...r, output: { ...r.output, caption } } : r,
+              ),
+            }
+          : b,
+      'Caption',
+    )
+  /** A data file dropped anywhere on the page opens beside it. */
+  const dropData = (e: DragEvent<HTMLDivElement>) => {
+    const files = [...e.dataTransfer.files].filter((f) => /\.(csv|tsv)$/i.test(f.name))
+    if (e.defaultPrevented || !files.length) return
+    e.preventDefault()
+    void addFiles(files).then(
+      () => setPanel({ kind: 'data' }),
+      () => setPanel({ kind: 'data' }),
+    )
+  }
   const restoreVersion = (t: number) => {
+    glide()
     magic.cancelAll()
     fancy.cancelAll()
     upStory((s) => {
@@ -521,6 +761,7 @@ export default function Write({
     picker,
     panel,
     draft,
+    styleBefore: styleBefore && !sameStyle(styleBefore, S) ? styleBefore : null,
     chatInput,
     chatFocus,
     busy,
@@ -544,18 +785,30 @@ export default function Write({
     addNote,
     setNote,
     noteBlur,
+    leaveNote,
     togglePanel,
     closePanel: () => setPanel(null),
     setDraft,
     pickBackdropImage,
-    applyStyle,
     resetStyle,
+    openStyle,
+    addFiles,
+    addTable,
+    removeFile,
+    placeChart,
+    redrawChart,
+    drawChart,
+    askForChart,
+    setCaption,
     savePreset,
     setChatInput,
     setChatSettings: (chatSettings) => upStory((s) => ({ ...s, chatSettings })),
     sendChat,
     clearFocus,
   }
+
+  // Everything saves by itself, so the header only speaks up when something needs the writer.
+  const saveTrouble = !!saveError || cloudStatus === 'CLOUD ERROR' || cloudStatus === 'CLOUD CONFLICT'
 
   const orb = (kind: 'data' | 'style' | 'chat', bg: string) => {
     const on = kind === 'chat' ? isChatPanel(panel) : panel?.kind === kind
@@ -612,14 +865,18 @@ export default function Write({
           pasting.current = false
         }, 0)
       }}
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        background: bdOn ? 'transparent' : V.bg,
-        color: V.ink,
-        transition: 'background .4s, color .4s',
-        position: 'relative',
-      }}
+      style={
+        {
+          minHeight: '100vh',
+          display: 'flex',
+          background: bdOn ? 'transparent' : V.bg,
+          color: V.ink,
+          transition: 'background .5s, color .5s',
+          position: 'relative',
+          '--paper': V.bg,
+          '--ink': V.ink,
+        } as CSSProperties
+      }
     >
       <Backdrop view={V} base={V} />
 
@@ -641,21 +898,36 @@ export default function Write({
           } as CSSProperties
         }
       >
-        {panelOpen && (
-          <Panel
-            ctl={ctl}
-            index={panel?.kind === 'chat' ? indexStudy : undefined}
-            indexBeside={indexBeside}
-            canSplitIndex={canSplitIndex}
-          />
+        {drawn && (
+          <div
+            className="panel-drawn"
+            key={drawnKind}
+            style={{ width: `min(${chatWidth + (indexBeside ? indexWidth : 0)}px, 94vw)` }}
+          >
+            <Panel
+              ctl={{ ...ctl, panel: drawn }}
+              index={drawn.kind === 'chat' ? indexStudy : undefined}
+              indexBeside={indexBeside}
+              canSplitIndex={canSplitIndex}
+            />
+          </div>
         )}
-        {panelOpen && isChatPanel(panel) && (
-          <PanelResize width={chatWidth} resize={setPanelWidth} maxWidth={chatLimit} />
+        {panel && panel.kind !== 'style' && (
+          <PanelResize
+            label={panel.kind === 'data' ? 'Data width' : 'Chat width'}
+            width={chatWidth}
+            resize={setPanelWidth}
+            maxWidth={chatLimit}
+          />
         )}
       </div>
 
       <div
         className={`essay-sheet ${card ? 'floating-paper' : ''}`}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes('Files')) e.preventDefault()
+        }}
+        onDrop={dropData}
         style={{
           flex: 1,
           minWidth: 0,
@@ -694,10 +966,13 @@ export default function Write({
           <div className="essay-utilities">
             <div className="essay-status" style={mono}>
               <AIConnection />
-              <span style={{ opacity: 0.45 }}>
-                {wordCount(story).toLocaleString()} WORDS ·{' '}
-                {saveError ? 'LOCAL SAVE FAILED' : saving ? 'SAVING LOCALLY…' : 'SAVED LOCALLY'}
-                {cloudStatus ? ` · ${cloudStatus}` : ''}
+              <span className={`essay-count${saveTrouble ? ' has-trouble' : ''}`}>
+                {wordCount(story).toLocaleString()} WORDS
+                <span className="essay-saved">
+                  {' · '}
+                  {saveError ? 'LOCAL SAVE FAILED' : saving ? 'SAVING LOCALLY…' : 'SAVED LOCALLY'}
+                  {cloudStatus ? ` · ${cloudStatus}` : ''}
+                </span>
               </span>
             </div>
             <FullscreenButton />
@@ -718,6 +993,7 @@ export default function Write({
                 onChange={(e) => setTitle(e.currentTarget.value)}
                 rich={{ marks: story.formatting?.title, onChange: setTitle }}
                 onFocus={clearFocus}
+                onKeyDown={titleKey}
                 style={{
                   fontFamily: FONTS[V.headerFont],
                   fontSize: 32,
@@ -753,6 +1029,7 @@ export default function Write({
 
             <div
               className="essay-content"
+              onClick={continueBelow}
               style={{
                 gridColumn: '1 / -1',
                 gridRow: 2,

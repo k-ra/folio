@@ -53,7 +53,6 @@ for (const width of [1440, 1280, 390, 320]) {
     const style = page.getByRole('region', { name: 'Style panel', exact: true })
     await style.getByRole('button', { name: 'Background', exact: true }).click()
     await style.getByRole('button', { name: 'Floating sheet', exact: true }).click()
-    await style.getByRole('button', { name: 'Apply', exact: true }).click()
     await style.getByRole('button', { name: 'Close style', exact: true }).click()
     await expectBleed(page, 'whales-abundance')
     await block.locator('.magic-surface').scrollIntoViewIfNeeded()
@@ -65,7 +64,6 @@ for (const width of [1440, 1280, 390, 320]) {
     const title = (await page.locator('.essay-title').boundingBox())!
     expect(Math.abs(visual.x - title.x)).toBeLessThan(1)
     expect(Math.abs(visual.width - title.width)).toBeLessThan(1)
-    await block.getByText('Versions', { exact: true }).click()
     await expect(block.locator('.artifact-version')).toContainText('VERSION 1 / 1')
   })
 }

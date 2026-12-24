@@ -42,7 +42,6 @@ test('one margin action opens an existing conversation or sends an unsent edit, 
   const chat = page.getByRole('region', { name: 'Artifact chat', exact: true })
   await expect(chat).toBeVisible()
   await block.getByLabel('Artifact settings', { exact: true }).click()
-  await block.getByText('Versions', { exact: true }).click()
   await expect(block.locator('.artifact-version')).toContainText('VERSION 1 / 1')
   await expect(chat.getByRole('log')).toContainText(original)
   expect(requests).toHaveLength(1)
@@ -182,7 +181,6 @@ test('focusing or reopening the same artifact chat preserves its unsent draft', 
     'Use bars for the observations.',
   )
   await block.getByLabel('Artifact settings', { exact: true }).click()
-  await block.getByText('Versions', { exact: true }).click()
   await expect(block.locator('.artifact-version')).toContainText('VERSION 2 / 2')
 })
 
@@ -223,7 +221,6 @@ test('Regenerate applies replacement data with the same prompt and keeps the mar
   await expect(edit).toHaveValue(original)
   await expect(block.getByRole('button', { name: 'Open in chat', exact: true })).toBeVisible()
   await expect(regenerate).toBeEnabled()
-  await block.getByText('Versions', { exact: true }).click()
   await expect(block.locator('.artifact-version')).toContainText('VERSION 2 / 2')
   await block.getByRole('button', { name: 'Undo edit', exact: true }).click()
   await expect(block.getByRole('img', { name: '2024: 384', exact: true })).toBeVisible()

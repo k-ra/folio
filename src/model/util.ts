@@ -7,7 +7,13 @@ export const textBlock = (text = ''): Block => ({ id: newId(), type: 'text', tex
 
 export const hexToRgb = (h: string): [number, number, number] => {
   const s = h.replace('#', '')
-  const full = s.length === 3 ? s.split('').map((c) => c + c).join('') : s
+  const full =
+    s.length === 3
+      ? s
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : s
   const n = parseInt(full, 16)
   if (Number.isNaN(n)) return [253, 251, 246]
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
@@ -42,7 +48,17 @@ export const fmtWhen = (t: number) => {
   return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 }
 
-export const todayLabel = () => 'TODAY'
+/** When a story was last written in. Old stories saved the word TODAY and kept it forever. */
+export function dateOf(story: Pick<Story, 'id' | 'date' | 'history'>, now = new Date()): string {
+  const edited = story.history?.[story.history.length - 1]?.t
+  const born = /^b([0-9a-z]{8})/.exec(story.id)
+  const time = edited || (story.date === 'TODAY' && born ? parseInt(born[1], 36) : 0)
+  if (!time || time > now.getTime() + 86_400_000 || time < Date.UTC(2020, 0)) return story.date
+  const day = new Date(time)
+  if (day.toDateString() === now.toDateString()) return 'TODAY'
+  const label = dateLabel(day)
+  return day.getFullYear() === now.getFullYear() ? label : `${label} ${day.getFullYear()}`
+}
 
 export const dateLabel = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()

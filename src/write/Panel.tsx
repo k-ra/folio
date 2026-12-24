@@ -5,6 +5,7 @@ import type { WriteCtl } from './ctl'
 import { focusLabel } from './focus'
 import ControlPanel from '../style/ControlPanel'
 import { currentRevision } from '../magic/state'
+import DataPanel from '../data/DataPanel'
 import Markdown from '../text/Markdown'
 import { IndexContents, type IndexStudy } from './IndexStudy'
 import ChatSettings from './ChatSettings'
@@ -33,6 +34,7 @@ export default function Panel({
     bottom.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [msgs.length, working, key])
   if (panel?.kind === 'style') return <ControlPanel ctl={ctl} />
+  if (panel?.kind === 'data') return <DataPanel ctl={ctl} />
   const focus = artifact
     ? {
         kind: `Editing ${artifact.mode === 'data' ? 'data visualization' : artifact.mode === 'image' ? 'image' : 'graphic'}`,
@@ -43,7 +45,7 @@ export default function Panel({
       : panel?.kind === 'chat' && ctl.chatFocus
         ? focusLabel(story, ctl.chatFocus)
         : null
-  const title = panel?.kind === 'data' ? 'Data' : 'Chat'
+  const title = 'Chat'
   const tabs = (
     <span className="index-tabs">
       <button aria-pressed={!index?.open} onClick={() => index?.setOpen(false)}>
@@ -100,23 +102,6 @@ export default function Panel({
             </button>
           </span>
         </header>
-        {panel?.kind === 'data' && (
-          <div className="data-files">
-            {story.blocks
-              .flatMap((b) => (b.type === 'magic' ? b.attachments : []))
-              .map((f) => (
-                <div key={f.id}>
-                  <span>{f.name}</span>
-                  <small>{f.kind}</small>
-                </div>
-              ))}
-            {!story.blocks.some((b) => b.type === 'magic' && b.attachments.length) && (
-              <p>
-                Add a CSV, TSV, or reference image through a magic block. Its attachments will appear here.
-              </p>
-            )}
-          </div>
-        )}
         <div className="chat-messages" role="log" aria-label="Conversation">
           {!msgs.length && (
             <div className="chat-empty">

@@ -15,7 +15,7 @@ for (const width of [1440, 390]) {
       await expect(category).toHaveCSS('border-bottom-width', '0px')
       await category.click()
       await expect(panel.getByRole('heading', { name, exact: true })).toBeFocused()
-      await expect(panel.locator('.style-categories, .theme-entry, .style-preview')).toHaveCount(0)
+      await expect(panel.locator('.style-categories')).toHaveCount(0)
       if (name === 'Background') {
         await expect(panel.getByRole('button', { name: 'Folio colors', exact: true })).toBeVisible()
         await expect(panel.getByRole('button', { name: 'Gradient', exact: true })).toBeVisible()
@@ -38,14 +38,13 @@ for (const width of [1440, 390]) {
       await expect(category).toBeFocused()
       if (name === 'Images') await expect(category).toContainText('Etching')
     }
-    await expect(panel.locator('.theme-entry')).toHaveCSS('border-bottom-width', '1px')
     await panel.getByRole('button', { name: 'Images', exact: true }).click()
     await expect(panel.getByRole('button', { name: 'Etching', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
     await expect(panel.getByLabel('Image model')).toHaveValue('gpt-image-2.5-flare')
-    await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+    await panel.getByRole('button', { name: 'Undo changes', exact: true }).click()
     await expect(panel.getByLabel('Image model')).toHaveValue('default')
     await expect(panel.getByLabel('Image direction')).toHaveValue('')
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -82,13 +81,10 @@ test('image model and style persist; navigation makes no generation calls, and C
   await panel.getByRole('button', { name: 'Grain', exact: true }).click()
   await panel.getByLabel('Image model').selectOption('gpt-image-2.5-flare')
   await panel.getByRole('button', { name: 'Back to Style' }).click()
-  await panel.locator('.theme-entry').click()
-  await panel.locator('.preset-card').filter({ hasText: 'Blueprint' }).click()
-  await panel.getByRole('button', { name: 'Back to Style' }).click()
+  await panel.locator('.theme-card').filter({ hasText: 'Blueprint' }).click()
   await panel.getByRole('button', { name: 'Images', exact: true }).click()
   await expect(panel.getByLabel('Image model')).toHaveValue('gpt-image-2.5-flare')
   await panel.getByRole('button', { name: 'Grain', exact: true }).click()
-  await panel.getByRole('button', { name: 'Apply', exact: true }).click()
   await panel.getByRole('button', { name: 'Close style' }).click()
   await expect(page.getByText(/WORDS · SAVED/)).toBeVisible()
   await page.reload()
@@ -100,8 +96,9 @@ test('image model and style persist; navigation makes no generation calls, and C
     'aria-pressed',
     'true',
   )
-  // Closing without Apply revokes subsequent configuration edits.
+  // Undo returns to the style the panel opened with.
   await panel.getByLabel('Image model').selectOption('gpt-image-2.5-sunburst')
+  await panel.getByRole('button', { name: 'Undo changes', exact: true }).click()
   await panel.getByRole('button', { name: 'Close style' }).click()
   await page.getByPlaceholder('Begin.', { exact: true }).click()
   await page.getByTitle('Add a block: magic, upload, padding or fancy text').click()
@@ -122,7 +119,6 @@ test('image model and style persist; navigation makes no generation calls, and C
   await expect.poll(() => requests.length).toBe(2)
   expect(requests[1].imageBackground).toBe('transparent')
   expect(requests[1].previous?.kind).toBe('image')
-  await page.getByText('Versions', { exact: true }).click()
   await expect(page.locator('.artifact-version')).toContainText('VERSION 2 / 2')
   await page.getByRole('button', { name: 'Undo edit', exact: true }).click()
   await expect(page.locator('.artifact-version')).toContainText('VERSION 1 / 2')

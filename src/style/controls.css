@@ -9,7 +9,25 @@
   transition:
     background 0.25s,
     color 0.25s;
-  animation: panel-arrive 0.4s ease both;
+}
+.panel-slot {
+  transition: width 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+/* Following a drag must feel attached to the pointer, not eased after it. */
+.panel-slot:has(.panel-resize.is-dragging) {
+  transition: none;
+}
+.panel-drawn {
+  height: 100%;
+  animation: panel-arrive 0.42s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.panel-slot[aria-hidden='true'] .panel-drawn {
+  opacity: 0;
+  transform: translateX(-24px);
+  animation: none;
+  transition:
+    opacity 0.2s,
+    transform 0.34s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 .panel-header {
   display: flex;
@@ -56,159 +74,46 @@
   padding: 2px 5px 22px;
   margin: 0 -5px;
 }
-.style-sample {
-  padding: 23px 20px 18px;
-  box-sizing: border-box;
-  transition:
-    background 0.25s,
-    color 0.25s;
-  overflow: hidden;
-}
-.sample-kicker {
-  font:
-    6px/1.5 'IBM Plex Mono',
-    monospace;
-  letter-spacing: 1px;
-  opacity: 0.5;
-}
-.style-sample h3 {
-  font-weight: 400;
-  font-size: 25px;
-  letter-spacing: -0.6px;
-  line-height: 1.05;
-  margin: 16px 0 10px;
-  max-width: 220px;
-}
-.style-sample p {
-  line-height: 1.5;
-  opacity: 0.75;
-  margin-top: 0;
-}
-.sample-link.link-underline {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.sample-link.link-quiet {
-  opacity: 0.7;
-}
-.sample-link.link-highlight {
-  background: color-mix(in srgb, currentColor 13%, transparent);
-}
-.sample-visuals {
-  display: grid;
-  grid-template-columns: 0.85fr 1.2fr;
-  gap: 22px;
-  align-items: center;
-}
-.sample-illustration {
-  width: 100%;
-  height: 95px;
-}
-.sample-footnote {
-  font:
-    5px/1.5 'IBM Plex Mono',
-    monospace;
-  letter-spacing: 0.6px;
-  opacity: 0.5;
-  padding-top: 12px;
-}
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  margin: 28px 0 14px;
-  gap: 12px;
-  align-items: center;
-}
-.section-heading > :last-child {
-  font-size: 9px;
-  opacity: 0.45;
-}
-.preset-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px 14px;
-}
-.preset-card {
-  min-width: 0;
-}
-.preset-card > span {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 7px 2px 0;
-  font-size: 10px;
-}
-.preset-card > span > span {
-  opacity: 0.5;
-}
-.preset-card[aria-pressed='true'] .style-sample {
-  box-shadow: inset 0 0 0 1000px color-mix(in srgb, currentColor 4%, transparent);
-}
-.style-sample.miniature {
-  height: 106px;
-  padding: 12px 13px;
-}
-.miniature .sample-kicker {
-  font-size: 3px;
-  letter-spacing: 0.5px;
-}
-.miniature h3 {
-  font-size: 15px;
-  margin: 7px 0 2px;
-}
-.miniature .sample-visuals {
-  gap: 10px;
-}
-.miniature .sample-illustration {
-  height: 45px;
-}
-.custom-actions {
-  display: flex;
-  justify-content: space-between;
-  margin: 20px 0;
-  font-size: 10px;
-}
-.custom-actions button {
-  padding-bottom: 3px;
-}
 .save-preset {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 12px;
-  margin: 18px 0;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 0;
+  font-size: 13px;
 }
 .save-preset input {
   flex: 1;
   min-width: 0;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-}
-.save-preset small {
-  width: 100%;
-  opacity: 0.5;
-  font-size: 10px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
 }
 .style-categories {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 16px;
+  gap: 2px;
+  margin: 26px 0 0;
 }
 .style-category {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 44px;
+  align-items: center;
+  gap: 14px;
   min-width: 0;
-  padding: 12px 4px;
-  transition: background 0.2s;
+  min-height: 48px;
+  margin: 0 -10px;
+  padding: 0 8px 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: background 0.25s;
 }
 .style-category:hover {
   background: color-mix(in srgb, currentColor 5%, transparent);
 }
-.style-category > span,
-.style-category small {
-  display: block;
-}
 .style-choice {
-  margin-top: 7px;
-  font-size: 13px;
-  text-transform: capitalize;
+  font-size: 12px;
+  opacity: 0.55;
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -216,59 +121,10 @@
 .style-category small {
   margin-top: 4px;
   opacity: 0.5;
-  font-size: 10px;
+  font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.color-swatches {
-  display: inline-flex;
-  gap: 4px;
-  margin-right: 7px;
-  vertical-align: middle;
-}
-.color-swatches i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-}
-.theme-entry {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  padding: 17px 4px;
-  font-size: 11px;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-}
-.theme-entry:hover {
-  background: color-mix(in srgb, currentColor 5%, transparent);
-}
-.theme-entry > :last-child {
-  opacity: 0.55;
-}
-.style-preview {
-  margin-top: 22px;
-  font-size: 10px;
-}
-.style-preview > summary {
-  margin-bottom: 12px;
-  opacity: 0.55;
-}
-.style-preview .style-sample {
-  padding: 17px 16px;
-}
-.style-preview .style-sample h3 {
-  margin-top: 10px;
-  font-size: 23px;
-}
-.category-detail {
-  animation: fadein 0.25s ease;
-}
-.category-detail > h3 {
-  font-size: 22px;
-  font-weight: 400;
-  margin: 20px 0;
 }
 .control-field {
   display: flex;
@@ -306,13 +162,15 @@
   gap: 7px;
 }
 .control-options button {
-  padding: 9px 12px;
-  background: color-mix(in srgb, currentColor 3%, transparent);
-  font-size: 11px;
-  border-radius: 2px;
+  min-height: 30px;
+  padding: 0 13px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  font-size: 12px;
+  border-radius: 999px;
+  transition: background 0.25s;
 }
 .control-options button[aria-pressed='true'] {
-  background: color-mix(in srgb, currentColor 10%, transparent);
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 .control-help {
   font-size: 12px;
@@ -330,7 +188,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px;
-  font-size: 10px;
+  font-size: 11px;
 }
 .palette-presets button span {
   font-size: 20px;
@@ -352,31 +210,9 @@
 }
 .control-footer {
   display: flex;
-  gap: 20px;
   align-items: center;
-  padding-top: 18px;
-  font-size: 11px;
-}
-.control-footer > :first-child {
-  margin-right: auto;
-}
-.apply-style {
-  padding: 9px 20px;
-  background: color-mix(in srgb, currentColor 7%, transparent);
-}
-.style-by-prompt {
-  font-size: 11px;
-  margin-top: 28px;
-  padding-top: 16px;
-}
-.style-by-prompt textarea {
-  margin: 16px 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.style-by-prompt p {
-  opacity: 0.55;
-  font-size: 11px;
+  min-height: 28px;
+  padding-top: 14px;
 }
 .chat-panel {
   border: 0;
@@ -473,7 +309,7 @@
   display: flex;
   gap: 10px;
   margin-bottom: 14px;
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.55;
   align-items: center;
 }
@@ -488,20 +324,6 @@
   flex: none;
   width: 24px;
   height: 24px;
-}
-.data-files {
-  font-size: 12px;
-  line-height: 1.6;
-}
-.data-files > div {
-  padding: 12px 0;
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-}
-.data-files small,
-.data-files p {
-  opacity: 0.5;
 }
 .workspace-loading {
   padding: 40px;
@@ -594,11 +416,11 @@
 }
 @keyframes panel-arrive {
   from {
-    transform: translate(-16px, 10px);
+    transform: translateX(-24px);
     opacity: 0;
   }
   to {
-    transform: translate(0, 0);
+    transform: none;
     opacity: 1;
   }
 }
@@ -672,6 +494,9 @@
 }
 .essay-content {
   min-width: 0;
+  box-sizing: border-box;
+  /* The page reaches the bottom of the window, so pressing below the last line continues it. */
+  min-height: calc(100dvh - 240px);
 }
 .essay-content > * {
   grid-column: 2;
@@ -774,16 +599,10 @@
     left: -34px !important;
   }
   .magic-composer {
-    padding: 18px 12px;
+    padding: 18px 14px 14px;
   }
   .magic-prompt {
     font-size: 18px;
-  }
-  .mode-toggle button {
-    padding: 5px 4px;
-  }
-  .magic-composer-footer {
-    gap: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -791,6 +610,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -857,8 +677,8 @@
 .choice-card small {
   display: block;
   margin-top: 3px;
-  font-size: 9px;
-  opacity: 0.5;
+  font-size: 11px;
+  opacity: 0.55;
 }
 .choice-grid--pills {
   gap: 10px 8px;
@@ -902,11 +722,6 @@
 .choice-grid--pills .choice-name > span {
   flex: 0 0 6px;
 }
-.sample-image-reference {
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
 .type-study {
   font-size: 20px;
   line-height: 1.15;
@@ -928,7 +743,171 @@
   box-shadow: 0 3px 10px #0001;
 }
 .model-help {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   opacity: 0.55;
+}
+
+/* Themes wear the writer's own title and first lines. */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+}
+.theme-card {
+  min-width: 0;
+  font-size: 12px;
+}
+.theme-card > span:last-child {
+  display: block;
+  margin-top: 9px;
+  opacity: 0.55;
+  transition: opacity 0.25s;
+}
+.theme-card:hover > span:last-child,
+.theme-card[aria-pressed='true'] > span:last-child {
+  opacity: 1;
+}
+.theme-page {
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  padding: 15px 14px;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, currentColor 9%, transparent),
+    0 10px 22px -16px rgb(0 0 0 / 0.55);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 0.8, 0.24, 1),
+    box-shadow 0.4s;
+}
+.theme-card:hover .theme-page {
+  transform: translateY(-3px);
+}
+.theme-card[aria-pressed='true'] .theme-page {
+  box-shadow:
+    0 0 0 1.5px currentColor,
+    0 10px 22px -16px rgb(0 0 0 / 0.55);
+}
+.theme-page b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.2px;
+}
+.theme-page span {
+  display: block;
+  margin-top: 8px;
+  font-size: 8px;
+  line-height: 1.65;
+  opacity: 0.7;
+}
+.keep-mix {
+  margin-top: 18px;
+}
+.look-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.look-face img,
+.look-face > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.look-face .artifact-chart {
+  width: 80%;
+}
+.look-face .artifact-chart text,
+.look-face .artifact-chart circle {
+  display: none;
+}
+.look-face.is-type {
+  font-size: 16px;
+}
+.look-face > i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.look {
+  padding-left: 3px;
+}
+.look .look-face {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+/* Going into a choice moves one way; coming back moves the other. */
+.goes-in {
+  animation: goes-in 0.38s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.comes-back {
+  animation: comes-back 0.38s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+@keyframes goes-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+@keyframes comes-back {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+/* The page settles in behind the sheet that opened it. */
+.essay-main {
+  animation: settle-in 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.quiet-popover,
+.artifact-settings-popover,
+.prompt-settings-popover {
+  animation: open-up 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.quiet-popover {
+  transform-origin: 0 100%;
+}
+.artifact-settings-popover,
+.prompt-settings-popover {
+  transform-origin: 100% 0;
+}
+@keyframes open-up {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* Choices on a new line arrive one after another, left to right. */
+.block-choices > button {
+  animation: settle-in 0.4s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.block-choices > button:nth-of-type(2) {
+  animation-delay: 45ms;
+}
+.block-choices > button:nth-of-type(3) {
+  animation-delay: 90ms;
+}
+.block-choices > button:nth-of-type(4) {
+  animation-delay: 135ms;
 }

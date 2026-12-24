@@ -26,16 +26,21 @@ test('margin → Send → chat → several edits → margin, undo, redo and relo
     await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue('caption: ' + name)
   }
   await page.getByLabel('Artifact settings', { exact: true }).click()
-  await page.getByText('Versions', { exact: true }).click()
   await page.getByRole('button', { name: 'Undo edit' }).click()
-  await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue('caption: A different rhythm')
+  await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue(
+    'caption: A different rhythm',
+  )
   await page.getByRole('button', { name: 'Redo' }).click()
-  await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue('caption: A final small wave')
+  await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue(
+    'caption: A final small wave',
+  )
   await page.getByRole('button', { name: 'Close chat panel' }).click()
   await page.screenshot({ path: 'test-results/margin-chat.png', fullPage: true })
   await page.reload()
   await page.getByText('A study in small things', { exact: true }).first().click()
-  await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue('caption: A final small wave')
+  await expect(page.getByLabel('Edit instruction', { exact: true })).toHaveValue(
+    'caption: A final small wave',
+  )
 })
 
 test('data toggle draws uploaded values and edits the chart style', async ({ page }) => {
@@ -52,49 +57,34 @@ test('data toggle draws uploaded values and edits the chart style', async ({ pag
   await page.getByLabel('Edit instruction', { exact: true }).fill('use bars')
   await page.locator('.margin-send').click()
   await page.getByLabel('Artifact settings', { exact: true }).click()
-  await page.getByText('Versions', { exact: true }).click()
   await expect(page.locator('.artifact-version')).toContainText('VERSION 2 / 2')
-  await expect(page.getByRole('img', { name: 'Tue: -4', exact: true }).locator('rect').first()).toHaveAttribute(
-    'stroke',
-    'currentColor',
-  )
+  await expect(
+    page.getByRole('img', { name: 'Tue: -4', exact: true }).locator('rect').first(),
+  ).toHaveAttribute('stroke', 'currentColor')
 })
 
-test('style starts with current choices, then allows theme mixing, reset, apply and save', async ({ page }) => {
+test('style starts with current choices, then allows theme mixing, undo and save', async ({ page }) => {
   await start(page)
   await page.getByRole('button', { name: 'Open style' }).click()
   const panel = page.getByRole('region', { name: 'Style panel', exact: true })
   for (const name of ['Text', 'Background', 'Images', 'Graphics', 'Data']) {
     const button = panel.getByRole('button', { name, exact: true })
     await expect(button).toBeVisible()
-    expect((await button.boundingBox())!.y).toBeLessThan(450)
     await expect(button.locator('.style-choice')).not.toBeEmpty()
   }
-  await expect(page.locator('.preset-card')).toHaveCount(0)
   await expect(page.locator('.panel-slot')).toHaveCSS('width', '380px')
   await page.screenshot({ path: 'test-results/style-overview.png' })
-  await page.locator('.theme-entry').click()
-  const thumbnail = page.locator('.preset-card .style-sample').first()
-  const thumbnailBox = await thumbnail.boundingBox()
-  const illustrationBox = await thumbnail.locator('.sample-illustration').boundingBox()
-  expect(illustrationBox!.y + illustrationBox!.height).toBeLessThanOrEqual(thumbnailBox!.y + thumbnailBox!.height)
-  await page.locator('.preset-card').filter({ hasText: 'Blueprint' }).click()
-  await expect(page.locator('.control-footer')).toContainText('PREVIEWING')
-  await page.getByRole('button', { name: 'Reset', exact: true }).click()
-  await expect(page.locator('.control-footer')).toContainText('APPLIED')
-  await page.locator('.preset-card').filter({ hasText: 'Folio' }).first().click()
-  await panel.getByRole('button', { name: 'Back to Style' }).click()
+  await page.locator('.theme-card').filter({ hasText: 'Blueprint' }).click()
+  await page.getByRole('button', { name: 'Undo changes', exact: true }).click()
+  await page.locator('.theme-card').filter({ hasText: 'Folio' }).first().click()
   await panel.getByRole('button', { name: 'Data', exact: true }).click()
   await page.getByRole('button', { name: 'Bars', exact: true }).click()
   await panel.getByRole('button', { name: 'Back to Style' }).click()
-  await page.locator('.theme-entry').click()
-  await page.getByRole('button', { name: 'Save your mix' }).click()
+  await page.getByRole('button', { name: 'Keep this mix' }).click()
   await page.getByLabel('Preset name').fill('Folio in bars')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.locator('.preset-card').filter({ hasText: 'Folio in bars' })).toBeVisible()
-  await page.getByRole('button', { name: 'Apply', exact: true }).click()
+  await expect(page.locator('.theme-card').filter({ hasText: 'Folio in bars' })).toBeVisible()
   await page.screenshot({ path: 'test-results/style-themes.png' })
-  await panel.getByRole('button', { name: 'Back to Style' }).click()
   await expect(panel.getByRole('button', { name: 'Data', exact: true })).toContainText('Bars')
   await page.getByRole('button', { name: 'Close style' }).click()
   await page.getByLabel('Magic prompt', { exact: true }).fill('Draw a shape')

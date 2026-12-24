@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { DEF_STYLE } from '../src/model/constants'
 import { IMAGE_STUDIES, imageStudy, imageStyleLabel } from '../src/style/imageStudies'
 import ImageChoices from '../src/style/ImageChoices'
-import StyleSample from '../src/style/StyleSample'
+import { LookFace } from '../src/style/Look'
 import { normalizeImageDirection } from '../src/model/imageStudies'
 import { imageStyleReference } from '../server/imageReference'
 
@@ -51,8 +51,8 @@ describe('image reference styles', () => {
       expect(imageStyleLabel(selected)).toBe(study.label)
       expect(selected.imageStyle).toBe('natural')
       expect(selected.imageModel).toBe(DEF_STYLE.imageModel)
-      render(<StyleSample style={selected} />)
-      expect(screen.getByAltText(`${study.label} style reference`).getAttribute('src')).toBe(study.preview)
+      const face = render(<LookFace mode="image" style={selected} />).container
+      expect(face.querySelector('img')?.getAttribute('src')).toBe(study.preview)
     })
   }
 
@@ -60,7 +60,8 @@ describe('image reference styles', () => {
     const saved = {
       ...DEF_STYLE,
       imageStyle: 'natural' as const,
-      imageDirection: 'Vivid cyan and indigo illustration, crisp ink contours, warm accents and sparkling white marks.',
+      imageDirection:
+        'Vivid cyan and indigo illustration, crisp ink contours, warm accents and sparkling white marks.',
     }
     expect(normalizeImageDirection(saved)).toBe(saved)
     expect(imageStudy(saved)).toBeUndefined()

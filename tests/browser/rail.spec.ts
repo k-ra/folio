@@ -51,7 +51,6 @@ for (const width of [1440, 1280, 1100, 766, 600, 390, 320]) {
     await style.getByRole('button', { name: 'Background', exact: true }).click()
     await style.getByRole('button', { name: 'Floating sheet', exact: true }).click()
     await expectRail(page)
-    await style.getByRole('button', { name: 'Apply', exact: true }).click()
     await style.getByRole('button', { name: 'Close style', exact: true }).click()
     await expect(page.locator('.panel-slot')).toHaveCSS('width', '0px')
     await expectRail(page)

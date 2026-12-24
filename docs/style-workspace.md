@@ -13,9 +13,9 @@ The category is the scope. The preview is the object. Conversation is a way to c
 
 The gallery + maker keeps **Choose a look** and **Make your own** in the category. The first shows presets and deterministic controls. The second shows a visual study, a plain-language prompt, and one action. No CSS editor is required or exposed. Previously saved backgrounds still render and their code is passed internally as context for refinement.
 
-After generation, the composer asks what to change. The most recent response sits beside the preview; older conversation stays collapsed. Undo last refinement rolls back the latest local step; Apply commits the draft, while Reset or closing discards uncommitted changes. Leaving the maker cancels a pending request without losing its unsent instruction. AI connection never submits the prompt.
+After generation, the composer asks what to change. The most recent response sits beside the preview; older conversation stays collapsed. Undo last refinement rolls back the latest local step; changes save with the story as they are made, and Undo changes returns to the style the panel opened with. Leaving the maker cancels a pending request without losing its unsent instruction. AI connection never submits the prompt.
 
-Data and graphics studies configure future generations, not existing artifacts. Fictional preview data is labeled. Background is one workspace for paper and ink colors, gradients, atmosphere and paper layout, with one maker conversation. Link styling belongs to Text. Its previews update the page while drafting. Browsing choices never invokes a model.
+Data and graphics studies configure future generations, not existing artifacts. Fictional preview data is labeled. Background is one workspace for paper and ink colors, gradients, atmosphere and paper layout, with one maker conversation. Link styling belongs to Text. Its choices show on the page at once. Browsing choices never invokes a model.
 
 ## Iterations and checks
 

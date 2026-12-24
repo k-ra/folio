@@ -30,7 +30,7 @@ export default function ImageChoices({
   )
 }
 
-function ImageStudy({ kind }: { kind: string }) {
+export function ImageStudy({ kind }: { kind: string }) {
   const line = kind === 'folio' || kind === 'etching'
   return (
     <svg viewBox="0 0 160 110" fill="none">
