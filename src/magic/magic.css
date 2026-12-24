@@ -221,6 +221,7 @@ button:disabled {
 }
 .attach-button {
   position: relative;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   min-height: 28px;

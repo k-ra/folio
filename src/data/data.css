@@ -75,6 +75,9 @@
   gap: 0;
   transition: box-shadow 0.25s;
 }
+.data-panel .panel-header-actions {
+  margin: 9px 9px 0 0;
+}
 .data-panel.is-over {
   box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 5%, transparent);
 }
