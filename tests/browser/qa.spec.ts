@@ -77,15 +77,13 @@ test('unavailable local storage keeps editing available and exports the current 
 })
 
 test('bad CSV shows a recoverable error; replacing it produces the real data', async ({ page }) => {
-  await page.goto('/?qa=essay')
-  const block = page.getByTestId('magic-whales-rhythm')
-  await block.getByRole('button', { name: 'Data', exact: true }).click()
+  const block = await newBlock(page, 'chart')
   await block.getByLabel('Attach files to data block').setInputFiles({
     name: 'bad.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('Day,Value\nMon,not-a-number'),
   })
-  await block.getByRole('button', { name: 'Create', exact: true }).click()
+  await block.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(block.getByRole('alert')).toContainText('numeric column')
   await expect(block.getByLabel('Magic prompt', { exact: true })).not.toHaveValue('')
   await block.getByRole('button', { name: 'Remove bad.csv', exact: true }).click()
@@ -94,7 +92,7 @@ test('bad CSV shows a recoverable error; replacing it produces the real data', a
     mimeType: 'text/csv',
     buffer: Buffer.from('Day,Value\nMon,12\nTue,21'),
   })
-  await block.getByRole('button', { name: 'Create', exact: true }).click()
+  await block.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(block.getByRole('img', { name: 'Tue: 21', exact: true })).toBeVisible()
   await expect(block.locator('.artifact-caption')).toHaveText('Source: good.csv')
   await expect(block.getByRole('alert')).toHaveCount(0)

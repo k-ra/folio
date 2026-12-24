@@ -169,7 +169,7 @@ export default function AIConnection({ inline = false, invite }: { inline?: bool
     <>
       <button
         type="button"
-        className={invite ? 'soft-pill ai-invite' : `ai-connect${connected ? '' : ' is-off'}`}
+        className={invite ? 'soft-button ai-invite' : `ai-connect${connected ? '' : ' is-off'}`}
         aria-label={invite ? undefined : 'AI settings'}
         onClick={() => dialog.current?.showModal()}
       >

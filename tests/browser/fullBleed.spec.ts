@@ -96,7 +96,7 @@ test('a full-bleed prompt stays in the column; loading and interactive output ex
   await block.getByLabel('Prompt settings', { exact: true }).click()
   const title = (await page.locator('.essay-title').boundingBox())!
   expect((await block.locator('.magic-surface').boundingBox())!.width).toBe(title.width)
-  await block.getByRole('button', { name: 'Create', exact: true }).click()
+  await block.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(block.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible()
   await expectBleed(page, 'whales-rhythm')
   await expect.poll(() => request?.layout).toBe('full-bleed')
@@ -129,7 +129,7 @@ test('full-bleed images retain their aspect ratio and use the sheet width', asyn
   await block.getByLabel('Prompt settings', { exact: true }).click()
   await block.getByRole('button', { name: 'Full bleed', exact: true }).click()
   await block.getByLabel('Prompt settings', { exact: true }).click()
-  await block.getByRole('button', { name: 'Create', exact: true }).click()
+  await block.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(block.locator('.artifact-image')).toBeVisible()
   await expectBleed(page, 'whales-rhythm')
   const image = (await block.locator('.artifact-image').boundingBox())!

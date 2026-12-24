@@ -729,7 +729,6 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
               boxShadow: SHADOW.popover,
               padding: '6px 0',
               minWidth: 150,
-              borderRadius: 6,
               transformOrigin: '0 0',
               animation: 'open-up .2s cubic-bezier(.22,.8,.24,1) both',
             }}

@@ -91,13 +91,13 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
                     value={name}
                     onChange={(e) => setName(e.currentTarget.value)}
                   />
-                  <button className="ink-pill" disabled={!name.trim()}>
+                  <button className="ink-button" disabled={!name.trim()}>
                     Save
                   </button>
                 </form>
               ) : (
                 <button
-                  className="soft-pill keep-mix"
+                  className="soft-button keep-mix"
                   onClick={() => {
                     setSaving(true)
                     setName('')
@@ -156,7 +156,7 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
       </div>
       <footer className="control-footer">
         {ctl.styleBefore && (
-          <button className="soft-pill" onClick={ctl.resetStyle}>
+          <button className="soft-button" onClick={ctl.resetStyle}>
             Undo changes
           </button>
         )}
@@ -178,9 +178,11 @@ const NAME_SIZE = { plain: 17, large: 22, italic: 21, heavy: 19 }
 /** How long the pointer rests on a theme before the page tries it on. */
 const REST_MS = 140
 
-/** A swatch book: strips of the real paper, each with its name in the theme's own title face. */
+/** The story's own theme, folded shut. Pressing it unrolls the rest to scroll through. */
 function Themes({ ctl, presets, selected }: { ctl: WriteCtl; presets: StylePreset[]; selected?: string }) {
+  const [open, setOpen] = useState(false)
   const rest = useRef<ReturnType<typeof setTimeout>>()
+  const list = useRef<HTMLDivElement>(null)
   const { tryOn, S } = ctl
   const letGo = () => {
     clearTimeout(rest.current)
@@ -193,33 +195,54 @@ function Themes({ ctl, presets, selected }: { ctl: WriteCtl; presets: StylePrese
     },
     [],
   )
+  useLayoutEffect(() => {
+    const chosen = list.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (open && chosen) list.current!.scrollTop = chosen.offsetTop - 2 * chosen.offsetHeight
+  }, [open])
+  const name = (style: Style, words: string) => (
+    <span style={{ ...titleLook(style), fontSize: NAME_SIZE[style.title || 'plain'] }}>{words}</span>
+  )
   return (
-    <div className="themes" role="group" aria-label="Themes" onPointerLeave={letGo}>
-      {presets.map((p) => {
-        const style = { ...p.style, imageModel: S.imageModel }
-        return (
-          <button
-            className="theme"
-            key={p.id}
-            aria-pressed={selected === p.id}
-            style={{ background: paperOf(p.style), color: p.style.ink }}
-            onPointerMove={(e) => {
-              // The panel can also slide in under a pointer that isn't moving; that asks for nothing.
-              if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return
-              clearTimeout(rest.current)
-              rest.current = setTimeout(() => tryOn(style), REST_MS)
-            }}
-            onClick={() => {
-              letGo()
-              ctl.setDraft(style)
-            }}
-          >
-            <span style={{ ...titleLook(p.style), fontSize: NAME_SIZE[p.style.title || 'plain'] }}>
-              {p.name}
-            </span>
-          </button>
-        )
-      })}
+    <div className="themes">
+      <button
+        className="theme theme-now"
+        aria-label="Theme"
+        aria-expanded={open}
+        style={{ background: paperOf(S), color: S.ink }}
+        onClick={() => {
+          letGo()
+          setOpen(!open)
+        }}
+      >
+        {name(S, presets.find((p) => p.id === selected)?.name || 'Your own mix')}
+      </button>
+      {open && (
+        <div className="theme-list" ref={list} role="group" aria-label="Themes" onPointerLeave={letGo}>
+          {presets.map((p) => {
+            const style = { ...p.style, imageModel: S.imageModel }
+            return (
+              <button
+                className="theme"
+                key={p.id}
+                aria-pressed={selected === p.id}
+                style={{ background: paperOf(p.style), color: p.style.ink }}
+                onPointerMove={(e) => {
+                  // The list can also scroll under a pointer that isn't moving; that asks for nothing.
+                  if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return
+                  clearTimeout(rest.current)
+                  rest.current = setTimeout(() => tryOn(style), REST_MS)
+                }}
+                onClick={() => {
+                  letGo()
+                  ctl.setDraft(style)
+                }}
+              >
+                {name(p.style, p.name)}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

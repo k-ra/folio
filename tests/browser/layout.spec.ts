@@ -1,24 +1,23 @@
 import { test, expect } from './fixtures'
 
 for (const width of [1440, 1100, 900, 390]) {
-  test(`artifact instructions use the available margin at ${width}px, including with chat open`, async ({ page }) => {
+  test(`artifact instructions use the available margin at ${width}px, including with chat open`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/?qa=essay')
     const prompt = page.getByTestId('magic-whales-rhythm').locator('.magic-surface')
-    for (const side of ['top', 'right', 'bottom', 'left']) {
-      await expect(prompt).toHaveCSS(`border-${side}-width`, '1px')
-      await expect(prompt).not.toHaveCSS(`border-${side}-color`, 'rgba(0, 0, 0, 0)')
-    }
-    await expect(prompt).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    await expect(prompt.locator('.magic-composer-footer')).toHaveCSS('border-top-width', '0px')
+    await expect(prompt.locator('textarea')).toHaveCount(0)
     if (width === 1440) await prompt.screenshot({ path: 'test-results/prompt-outline.png' })
     const block = page.getByTestId('magic-whales-abundance')
     await block.scrollIntoViewIfNeeded()
     for (const chatOpen of [false, true]) {
       if (chatOpen) await block.getByRole('button', { name: 'Open in chat', exact: true }).click()
       const surface = await block.locator('.magic-surface').boundingBox()
-      const margin = await block.getByRole('complementary', { name: 'Artifact edit instructions' }).boundingBox()
+      const margin = await block
+        .getByRole('complementary', { name: 'Artifact edit instructions' })
+        .boundingBox()
       const sheet = await page.locator('.essay-sheet').boundingBox()
       if (sheet!.width > 991) {
         expect(margin!.x).toBeGreaterThan(surface!.x + surface!.width)

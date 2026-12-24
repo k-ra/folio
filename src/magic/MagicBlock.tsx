@@ -8,23 +8,33 @@ import ArtifactView from './ArtifactView'
 import Loading from './Loading'
 import MarginNote from '../write/MarginNote'
 import ArtifactMenu, { Attachments, DrawnBy, Versions, WidthChoice } from './ArtifactControls'
-import Menu from '../ui/Menu'
+import Menu, { MenuRow } from '../ui/Menu'
 import AIConnection from '../ai/AIConnection'
-import { Segmented } from '../data/DataPanel'
 import { buildChart, readTable, storyFiles, suggest } from '../data/table'
 import Look from '../style/Look'
 import SizeHandle from './SizeHandle'
 import { COLUMN } from './size'
 import { sourceCaption } from './source'
 
-const MODES: { id: MagicMode; label: string; placeholder: string }[] = [
-  { id: 'image', label: 'Image', placeholder: 'Ask to generate an image of something you can almost see…' },
+const MODES: { id: MagicMode; label: string; placeholder: string; face: string }[] = [
+  {
+    id: 'image',
+    label: 'Image',
+    placeholder: 'Something you can almost see',
+    face: 'M2 19C6 11 9 9 13 13.5s7 4.5 13-2M19.5 7.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  },
   {
     id: 'graphics',
-    label: 'Graphics',
-    placeholder: 'Ask for a diagram, a little world, a decorative animation, something to play with…',
+    label: 'Graphic',
+    placeholder: 'A diagram, a little world, something to play with',
+    face: 'M22 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM14 1v22M2 12h24',
   },
-  { id: 'data', label: 'Data', placeholder: 'Ask to visualize your data in some way…' },
+  {
+    id: 'data',
+    label: 'Chart',
+    placeholder: 'What the numbers should show',
+    face: 'M2 20 9.5 11l6 5L26 4',
+  },
 ]
 
 export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
@@ -34,6 +44,9 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
   const revision = currentRevision(b),
     working = b.status === 'rendering'
   const unsent = hasUnsentInstruction(b)
+  const kind = MODES.find((m) => m.id === b.mode)!
+  const ask = useRef<HTMLTextAreaElement>(null)
+  const cutOut = (b.imageBackground || ctl.V.imageBackground) === 'transparent'
   const fullBleed = b.layout === 'full-bleed' && (!!revision || working)
   useEffect(() => {
     // Sandboxed iframe clicks don't bubble. Observe focus on the frame element,
@@ -103,7 +116,7 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
     <div
       className={[
         'magic-block',
-        fullBleed && 'is-full-bleed',
+        fullBleed ? 'is-full-bleed' : !revision && 'is-asking',
         made && 'is-made',
         made && made > COLUMN && 'is-wide',
         live && 'is-sizing',
@@ -125,8 +138,11 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
         className={`magic-surface ${revision ? 'has-artifact' : ''} ${ctl.sel === b.id ? 'is-selected' : ''}`}
         tabIndex={revision ? 0 : undefined}
         role={revision ? 'group' : undefined}
-        aria-label={revision ? `${MODES.find((m) => m.id === b.mode)!.label} artifact` : undefined}
-        onClick={() => ctl.selectBlock(b.id)}
+        aria-label={revision ? `${kind.label} artifact` : undefined}
+        onClick={() => {
+          ctl.selectBlock(b.id)
+          ask.current?.focus()
+        }}
         onFocus={() => ctl.selectBlock(b.id)}
         onDragOver={(e) => {
           e.preventDefault()
@@ -137,72 +153,9 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
         }}
       >
         {!revision && !working && (
-          <>
-            <Menu label="Prompt settings">
-              {() => (
-                <>
-                  <WidthChoice b={b} ctl={ctl} />
-                  <DrawnBy b={b} ctl={ctl} />
-                </>
-              )}
-            </Menu>
-            <div className="magic-composer">
-              <AutoTextarea
-                aria-label="Magic prompt"
-                data-id={b.id}
-                value={b.prompt}
-                onChange={(e) => ctl.setBlockPrompt(b.id, e.currentTarget.value)}
-                placeholder={MODES.find((m) => m.id === b.mode)!.placeholder}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault()
-                    create()
-                  }
-                }}
-                className="magic-prompt"
-              />
-              <Attachments b={b} ctl={ctl}>
-                {waiting.map((file) => (
-                  <button key={file.id} className="soft-pill" onClick={() => ctl.magic.attach(b.id, [file])}>
-                    {file.name}
-                  </button>
-                ))}
-              </Attachments>
-              {b.mode === 'image' && (
-                <button
-                  className="image-background-toggle soft-pill"
-                  aria-pressed={(b.imageBackground || ctl.V.imageBackground) === 'transparent'}
-                  onClick={() =>
-                    ctl.magic.setImageBackground(
-                      b.id,
-                      (b.imageBackground || ctl.V.imageBackground) === 'transparent'
-                        ? 'opaque'
-                        : 'transparent',
-                    )
-                  }
-                >
-                  Remove background
-                </button>
-              )}
-              <div className="magic-composer-footer">
-                <Segmented
-                  label="Artifact type"
-                  value={b.mode}
-                  options={MODES.map((m) => ({ id: m.id, name: m.label }))}
-                  choose={(mode) => ctl.magic.setMode(b.id, mode)}
-                />
-                <Look mode={b.mode} style={ctl.V} open={ctl.openStyle} />
-                {!ctl.magic.connected && b.mode !== 'data' && <AIConnection invite="Connect AI" />}
-                <button
-                  className="create-button ink-pill"
-                  disabled={!b.prompt.trim() && !dataFile}
-                  onClick={create}
-                >
-                  Create
-                </button>
-              </div>
-            </div>
-          </>
+          <svg className="kind-face" viewBox="0 0 28 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d={kind.face} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         )}
         {working ? (
           <div className="magic-progress">
@@ -234,6 +187,62 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
           />
         )}
       </div>
+      {!revision && (
+        <MarginNote className="artifact-margin block-ask" label={`${kind.label} to draw`}>
+          <div className="ask-kind">
+            <span>{kind.label}</span>
+            <Menu label="Prompt settings">
+              {() => (
+                <>
+                  <WidthChoice b={b} ctl={ctl} />
+                  {b.mode === 'image' && (
+                    <MenuRow
+                      icon="cutout"
+                      onClick={() => ctl.magic.setImageBackground(b.id, cutOut ? 'opaque' : 'transparent')}
+                    >
+                      {cutOut ? 'Keep the background' : 'Remove background'}
+                    </MenuRow>
+                  )}
+                  <DrawnBy b={b} ctl={ctl} />
+                </>
+              )}
+            </Menu>
+          </div>
+          <AutoTextarea
+            ref={ask}
+            aria-label="Magic prompt"
+            data-id={b.id}
+            value={b.prompt}
+            disabled={working}
+            onFocus={() => ctl.selectBlock(b.id)}
+            onChange={(e) => ctl.setBlockPrompt(b.id, e.currentTarget.value)}
+            placeholder={kind.placeholder}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                create()
+              }
+            }}
+            className="magic-prompt"
+          />
+          <Attachments b={b} ctl={ctl}>
+            {waiting.map((file) => (
+              <button key={file.id} className="soft-button" onClick={() => ctl.magic.attach(b.id, [file])}>
+                {file.name}
+              </button>
+            ))}
+          </Attachments>
+          <Look mode={b.mode} style={ctl.V} open={ctl.openStyle} />
+          {!ctl.magic.connected && b.mode !== 'data' && <AIConnection invite="Connect AI" />}
+          <button
+            className="draw-button ink-button"
+            disabled={working || (!b.prompt.trim() && !dataFile)}
+            onClick={create}
+          >
+            Draw
+          </button>
+        </MarginNote>
+      )}
       {revision && (
         <>
           <div className="artifact-footer">
@@ -272,7 +281,7 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
               />
               <div className="margin-actions">
                 <button
-                  className="margin-send"
+                  className={`margin-send${unsent ? ' is-ready' : ''}`}
                   disabled={working || (unsent && !marginInstruction(b).trim())}
                   onClick={actOnMargin}
                 >

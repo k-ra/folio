@@ -18,6 +18,7 @@ import type {
   Attachment,
   Block,
   BlockType,
+  MagicMode,
   ChartOutput,
   ChatFocus,
   MagicBlock,
@@ -355,12 +356,12 @@ export default function Write({
     setPicker((p) => (p === bid ? null : bid))
     setSel(bid)
   }
-  const pickType = (bid: string, t: Exclude<BlockType, 'text' | 'graphic'>) => {
+  const pickType = (bid: string, t: Exclude<BlockType, 'text' | 'graphic'>, mode?: MagicMode) => {
     glide()
     upStory((s) => {
       const blocks = s.blocks.map((x): Block => {
         if (x.id !== bid) return x
-        if (t === 'magic') return newMagicBlock(x.id)
+        if (t === 'magic') return newMagicBlock(x.id, mode)
         if (t === 'fancy')
           return {
             id: x.id,

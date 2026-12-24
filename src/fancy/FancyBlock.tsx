@@ -142,7 +142,7 @@ export default function FancyBlock({ b, ctl }: { b: Fancy; ctl: WriteCtl }) {
                 <button onClick={() => ctl.fancy.cancel(b.id)}>Cancel</button>
               </>
             ) : (
-              <button className="margin-send" onClick={actOnMargin}>
+              <button className={`margin-send${unsent ? ' is-ready' : ''}`} onClick={actOnMargin}>
                 {unsent ? 'Send to chat' : 'Open in chat'}
               </button>
             )}

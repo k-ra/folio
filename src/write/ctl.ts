@@ -6,6 +6,7 @@ import type {
   ChartOutput,
   ChatFocus,
   Panel,
+  MagicMode,
   Story,
   Style,
 } from '../model/types'
@@ -43,7 +44,7 @@ export interface WriteCtl {
   focusBlock: (id: string) => void
   selText: (id: string, quote: string) => void
   togglePicker: (id: string) => void
-  pickType: (id: string, t: Exclude<BlockType, 'text' | 'graphic'>) => void
+  pickType: (id: string, t: Exclude<BlockType, 'text' | 'graphic'>, mode?: MagicMode) => void
   setBlockText: (id: string, v: string, marks?: TextMark[]) => void
   setBlockPrompt: (id: string, v: string) => void
   blockKey: (e: KeyboardEvent<HTMLTextAreaElement>, id: string) => void

@@ -92,7 +92,7 @@ for (const width of [1440, 390, 320]) {
     await block.getByRole('button', { name: 'Image', exact: true }).click()
     await block.getByLabel('Magic prompt', { exact: true }).fill('An octopus, no words')
     expect(requests).toHaveLength(0)
-    await block.getByRole('button', { name: 'Create', exact: true }).click()
+    await block.getByRole('button', { name: 'Draw', exact: true }).click()
     await expect(block.getByRole('img', { name: 'Image recipe result', exact: true })).toBeVisible()
     expect(requests).toHaveLength(1)
     expect(requests[0].style.imageDirection).toBe(direction)

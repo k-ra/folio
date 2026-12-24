@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 /** One line: what it is on the left, the control on the right. */
-export function Row({ name, children }: { name: string; children: ReactNode }) {
+export function Row({ name, tall, children }: { name: string; tall?: boolean; children: ReactNode }) {
   return (
-    <div className="style-row">
+    <div className={`style-row${tall ? ' is-tall' : ''}`}>
       <span>{name}</span>
       {children}
     </div>
@@ -64,5 +64,28 @@ export function Pick({
         {children}
       </select>
     </span>
+  )
+}
+
+/** A few strips, each showing what it does. The chosen one is cut from the page's own paper. */
+export function Strips<T extends string>({
+  label,
+  value,
+  options,
+  choose,
+}: {
+  label: string
+  value: T
+  options: { id: T; name: string; look?: CSSProperties }[]
+  choose: (id: T) => void
+}) {
+  return (
+    <div className="strips" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => choose(o.id)}>
+          <span style={o.look}>{o.name}</span>
+        </button>
+      ))}
+    </div>
   )
 }

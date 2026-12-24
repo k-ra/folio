@@ -98,7 +98,7 @@ test('a deliberate Design sample choice never calls live generation', async ({ p
     .getByRole('group', { name: 'Generation provider' })
     .getByRole('button', { name: 'Sample' })
     .click()
-  await block.getByRole('button', { name: 'Create', exact: true }).click()
+  await block.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(block.locator('.artifact-frame')).toBeVisible()
   expect(calls).toBe(0)
 })

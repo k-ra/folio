@@ -78,7 +78,6 @@
   line-height: 1.65;
   min-height: 80px;
   padding: 12px;
-  border-radius: 12px;
   background: color-mix(in srgb, currentColor 4%, transparent);
 }
 .style-chat-actions {

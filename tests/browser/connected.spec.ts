@@ -28,7 +28,7 @@ test('connected generation carries prior output and instructions; failure and re
     .getByRole('button', { name: 'Your AI' })
     .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByRole('button', { name: 'Create', exact: false }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   const artifact = page.getByTestId('magic-whales-rhythm')
   await expect(artifact.getByLabel('Edit instruction', { exact: true })).toBeVisible()
   await expect(artifact.getByRole('button', { name: 'Open in chat', exact: true })).toBeVisible()
@@ -86,7 +86,7 @@ test('interactive artifacts cannot reach the parent or make network requests', a
     .getByRole('button', { name: 'Your AI' })
     .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByRole('button', { name: 'Create', exact: false }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(page.frameLocator('.artifact-frame').locator('#result')).toHaveText(
     'Parent blocked; network blocked',
   )

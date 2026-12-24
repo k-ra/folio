@@ -19,7 +19,7 @@ test('the mock essay opens as a normal story and saves edits without a playgroun
   ).toHaveValue(/finding a pattern/)
   const draft = page.getByTestId('magic-whales-rhythm')
   await expect(draft.getByLabel('Magic prompt', { exact: true })).toHaveValue(/illustrative pattern/)
-  await expect(draft.getByRole('button', { name: 'Create', exact: true })).toBeEnabled()
+  await expect(draft.getByRole('button', { name: 'Draw', exact: true })).toBeEnabled()
   await expect(page.getByTestId('magic-whales-abundance').getByRole('img')).toHaveCount(35)
   await expect(page.getByText('Source notes', { exact: true })).toBeVisible()
   expect(generations).toBe(0)
@@ -69,7 +69,7 @@ test('real whale CSV is attached, attributed, downloadable, and editable without
   await page.getByRole('button', { name: /Reset playground/ }).click()
   await expect(chart.getByLabel('Edit instruction', { exact: true })).toHaveValue(/Median/)
   await expect(
-    page.getByTestId('magic-whales-rhythm').getByRole('button', { name: 'Create', exact: true }),
+    page.getByTestId('magic-whales-rhythm').getByRole('button', { name: 'Draw', exact: true }),
   ).toBeVisible()
 })
 
@@ -85,9 +85,7 @@ test('whale example and review controls fit mobile', async ({ page }) => {
 })
 
 test('upload accepts a CSV above 2 MB and explains the new maximum', async ({ page }) => {
-  await page.goto('/?qa=essay')
-  const block = page.getByTestId('magic-whales-rhythm')
-  await block.getByRole('button', { name: 'Data', exact: true }).click()
+  const block = await newBlock(page, 'chart')
   await block.getByLabel('Attach files to data block').setInputFiles({
     name: 'large.csv',
     mimeType: 'text/csv',

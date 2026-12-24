@@ -1,27 +1,25 @@
-/* Shared quiet controls: a pill is pressable, plain words are not. */
-.soft-pill {
+/* Shared quiet controls: a flat, square tone is pressable, plain words are not. */
+.soft-button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 28px;
   padding: 0 11px;
-  border-radius: 999px;
   font-size: 12px;
   white-space: nowrap;
   background: color-mix(in srgb, currentColor 6%, transparent);
   transition: background 0.25s;
 }
-.soft-pill:hover {
+.soft-button:hover {
   background: color-mix(in srgb, currentColor 11%, transparent);
 }
-.soft-pill[aria-pressed='true'] {
+.soft-button[aria-pressed='true'] {
   background: color-mix(in srgb, currentColor 17%, transparent);
 }
-.ink-pill {
+.ink-button {
   position: relative;
   min-height: 30px;
   padding: 0 15px;
-  border-radius: 999px;
   font-size: 12px;
   white-space: nowrap;
   color: var(--paper, #fdfbf6);
@@ -30,10 +28,10 @@
     opacity 0.25s,
     transform 0.25s;
 }
-.ink-pill:active {
+.ink-button:active {
   transform: scale(0.96);
 }
-.ink-pill:disabled {
+.ink-button:disabled {
   opacity: 0.22;
 }
 .segmented {
@@ -41,7 +39,6 @@
   display: inline-grid;
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   padding: 2px;
-  border-radius: 999px;
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
 .segmented::before {
@@ -51,10 +48,12 @@
   bottom: 2px;
   left: 2px;
   width: calc((100% - 4px) / var(--count));
-  border-radius: 999px;
   background: color-mix(in srgb, currentColor 13%, transparent);
   transform: translateX(calc(var(--at) * 100%));
   transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.panel-slot .segmented::before {
+  background: var(--page-paper);
 }
 .segmented button {
   position: relative;
@@ -90,7 +89,6 @@
   justify-content: center;
   gap: 14px;
   font-size: 14px;
-  border-radius: 6px;
   background: color-mix(in srgb, currentColor 4%, transparent);
   transition: background 0.25s;
 }
@@ -161,7 +159,7 @@
   align-items: center;
   gap: 10px;
 }
-.data-controls .ink-pill {
+.data-controls .ink-button {
   margin-left: auto;
 }
 .data-across {
@@ -177,7 +175,6 @@
   max-width: 120px;
   min-height: 28px;
   padding: 0 11px;
-  border-radius: 999px;
   text-overflow: ellipsis;
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
@@ -242,7 +239,7 @@
 .data-more {
   opacity: 0.6;
 }
-/* On a row of its own, a pill is still only as wide as its words. */
+/* On a row of its own, a button is still only as wide as its words. */
 .data-view > .ai-invite {
   align-self: flex-start;
   flex: none;
@@ -252,7 +249,6 @@
   align-items: flex-end;
   gap: 12px;
   padding: 10px 10px 10px 14px;
-  border-radius: 18px;
   background: color-mix(in srgb, currentColor 5%, transparent);
 }
 .data-ask textarea {

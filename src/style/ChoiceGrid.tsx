@@ -16,7 +16,7 @@ export default function ChoiceGrid({
 }: {
   label: string
   choices: Choice[]
-  presentation?: 'gallery' | 'pills' | 'trio'
+  presentation?: 'gallery' | 'rows' | 'trio'
 }) {
   return (
     <div

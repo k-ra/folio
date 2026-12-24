@@ -5,14 +5,14 @@ async function start(page: Page) {
   await page.getByRole('button', { name: 'New Story' }).click()
   await page.getByPlaceholder('Untitled', { exact: true }).fill('A study in small things')
   await page.getByPlaceholder('Begin.', { exact: true }).click()
-  await page.getByTitle('Add a block: magic, upload, padding or fancy text').click()
-  await page.getByRole('button', { name: '✳ magic', exact: true }).click()
+  await page.getByTitle(/^Add a block/).click()
+  await page.getByRole('button', { name: 'graphic', exact: true }).click()
 }
 
 test('margin → Send → chat → several edits → margin, undo, redo and reload', async ({ page }) => {
   await start(page)
   await page.getByLabel('Magic prompt', { exact: true }).fill('A line becoming a wave')
-  await page.getByRole('button', { name: 'Create', exact: false }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(page.getByRole('status', { name: 'Creating artifact' })).toBeVisible()
   await expect(page.getByLabel('Edit instruction', { exact: true })).toBeVisible()
   await page.getByLabel('Edit instruction', { exact: true }).fill('caption: A quieter wave')
@@ -43,16 +43,15 @@ test('margin → Send → chat → several edits → margin, undo, redo and relo
   )
 })
 
-test('data toggle draws uploaded values and edits the chart style', async ({ page }) => {
-  await start(page)
-  await page.getByRole('button', { name: 'Data', exact: true }).click()
+test('a chart draws uploaded values and edits the chart style', async ({ page }) => {
+  await newBlock(page, 'chart')
   await page.getByLabel('Attach files to data block').setInputFiles({
     name: 'measurements.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('Day,Value\nMon,12\nTue,-4\nWed,28'),
   })
   await page.getByLabel('Magic prompt', { exact: true }).fill('Show Value by day')
-  await page.getByRole('button', { name: 'Create', exact: false }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(page.getByRole('img', { name: 'Tue: -4', exact: true })).toBeVisible()
   await page.getByLabel('Edit instruction', { exact: true }).fill('use bars')
   await page.locator('.margin-send').click()
@@ -74,21 +73,23 @@ test('style starts with current choices, then allows theme mixing, undo and save
   }
   await expect(page.locator('.panel-slot')).toHaveCSS('width', '380px')
   await page.screenshot({ path: 'test-results/style-overview.png' })
-  await page.locator('.theme').filter({ hasText: 'Blueprint' }).click()
+  await expect(page.locator('.theme')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Theme', exact: true }).click()
+  await page.locator('.theme').filter({ hasText: 'Blueprint' }).last().click()
   await page.getByRole('button', { name: 'Undo changes', exact: true }).click()
-  await page.locator('.theme').filter({ hasText: 'Folio' }).first().click()
+  await page.locator('.theme').filter({ hasText: 'Folio' }).last().click()
   await panel.getByRole('button', { name: 'Data', exact: true }).click()
   await page.getByRole('button', { name: 'Bars', exact: true }).click()
   await panel.getByRole('button', { name: 'Back to Style' }).click()
   await page.getByRole('button', { name: 'Keep this mix' }).click()
   await page.getByLabel('Preset name').fill('Folio in bars')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.locator('.theme').filter({ hasText: 'Folio in bars' })).toBeVisible()
+  await expect(page.locator('.theme').filter({ hasText: 'Folio in bars' }).first()).toBeVisible()
   await page.screenshot({ path: 'test-results/style-themes.png' })
   await expect(panel.getByRole('button', { name: 'Data', exact: true })).toContainText('Bars')
   await page.getByRole('button', { name: 'Close style' }).click()
   await page.getByLabel('Magic prompt', { exact: true }).fill('Draw a shape')
-  await page.getByRole('button', { name: 'Create', exact: false }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(page.locator('.magic-loading.loading-weave')).toBeVisible()
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByLabel('Magic prompt', { exact: true })).toHaveValue('Draw a shape')
@@ -100,7 +101,7 @@ test('mobile controls fit the viewport and reduced motion remains visible', asyn
   await start(page)
   await page.getByRole('button', { name: 'Image', exact: true }).click()
   await page.getByLabel('Magic prompt', { exact: true }).fill('An ink landscape')
-  await page.getByRole('button', { name: 'Create', exact: false }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(page.locator('.magic-loading path').first()).toHaveCSS('animation-name', 'none')
   await expect(page.getByLabel('Edit instruction', { exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: 'An ink landscape', exact: true })).toBeVisible()

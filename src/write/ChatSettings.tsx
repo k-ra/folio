@@ -46,7 +46,7 @@ export function WebToggle({ ctl }: { ctl: WriteCtl }) {
   return (
     <button
       type="button"
-      className="soft-pill web-toggle"
+      className="soft-button web-toggle"
       aria-label="Browse the web"
       aria-pressed={settings.browsing === true}
       disabled={ctl.busy}

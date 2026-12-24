@@ -121,7 +121,7 @@ export default function StyleChat({
           }}
         />
         <div className="style-chat-actions">
-          <button className="ink-pill" disabled={!ctl.magic.connected || pending || !input.trim()}>
+          <button className="ink-button" disabled={!ctl.magic.connected || pending || !input.trim()}>
             {pending ? 'Making a preview…' : custom ? 'Refine preview' : 'Make a preview'}
           </button>
           {pending && (

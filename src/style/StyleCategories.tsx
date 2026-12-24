@@ -3,9 +3,9 @@ import { FONTS, FONT_NAMES } from '../model/constants'
 import type { FontName } from '../model/types'
 import type { WriteCtl } from '../write/ctl'
 import AutoTextarea from '../ui/AutoTextarea'
-import { TITLES } from '../model/title'
+import { TITLES, titleLook } from '../model/title'
 import { Segmented } from '../data/DataPanel'
-import { Pick, Row, Slider } from './Fields'
+import { Pick, Row, Slider, Strips } from './Fields'
 import { GRAPHIC_STYLES } from './presets'
 import ChoiceGrid from './ChoiceGrid'
 import ImageChoices from './ImageChoices'
@@ -46,11 +46,18 @@ export default function StyleCategories({ category, ctl }: { category: Category;
             }))}
           />
           <div className="style-rows">
-            <Row name="Title">
-              <Segmented
+            <Row name="Title" tall>
+              <Strips
                 label="Title"
                 value={d.title || 'plain'}
-                options={[...TITLES]}
+                options={TITLES.map((t) => ({
+                  ...t,
+                  look: {
+                    ...titleLook({ ...d, title: t.id === 'plain' ? undefined : t.id }),
+                    fontSize: { plain: 15, large: 20, italic: 18, heavy: 17 }[t.id],
+                    lineHeight: 1.2,
+                  },
+                }))}
                 choose={(title) => ctl.setDraft({ title: title === 'plain' ? undefined : title })}
               />
             </Row>
@@ -89,14 +96,26 @@ export default function StyleCategories({ category, ctl }: { category: Category;
               value={d.gap}
               change={(gap) => ctl.setDraft({ gap })}
             />
-            <Row name="Links">
-              <Segmented
+            <Row name="Links" tall>
+              <Strips
                 label="Links"
                 value={d.linkStyle}
                 options={[
-                  { id: 'underline', name: 'Underline' },
+                  {
+                    id: 'underline',
+                    name: 'Underline',
+                    look: { textDecoration: 'underline', textUnderlineOffset: 3 },
+                  },
                   { id: 'quiet', name: 'Quiet' },
-                  { id: 'highlight', name: 'Highlight' },
+                  {
+                    id: 'highlight',
+                    name: 'Highlight',
+                    look: {
+                      padding: '1px 4px',
+                      marginLeft: -4,
+                      background: 'color-mix(in srgb, currentColor 16%, transparent)',
+                    },
+                  },
                 ]}
                 choose={(linkStyle) => ctl.setDraft({ linkStyle })}
               />

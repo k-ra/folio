@@ -198,12 +198,35 @@ describe('data', () => {
     })
     fireEvent.focus(container.querySelector('[data-id="only"]')!)
     fireEvent.click(screen.getByTitle(/^Add a block/))
-    fireEvent.click(screen.getByRole('button', { name: /magic$/ }))
-    const block = within(container.querySelector('.magic-surface') as HTMLElement)
-    fireEvent.click(block.getByRole('button', { name: 'Data' }))
+    fireEvent.click(screen.getByRole('button', { name: 'chart' }))
+    const block = within(screen.getByRole('complementary', { name: 'Chart to draw' }))
     fireEvent.click(block.getByRole('button', { name: 'cities.csv' }))
-    fireEvent.click(block.getByRole('button', { name: 'Create' }))
+    fireEvent.click(block.getByRole('button', { name: 'Draw' }))
     expect(container.querySelectorAll('.essay-main .chart-bar')).toHaveLength(2)
+  })
+})
+
+describe('asking for a visual', () => {
+  it('chooses the kind on the line, asks in the margin, and leaves no switch behind', async () => {
+    const { container } = await open(blank())
+    fireEvent.focus(container.querySelector('[data-id="only"]')!)
+    fireEvent.click(screen.getByTitle(/^Add a block/))
+    expect([...container.querySelectorAll('.block-choice')].map((b) => b.textContent)).toEqual([
+      'image',
+      'graphic',
+      'chart',
+      'upload',
+      'padding',
+      'fancy text',
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'image' }))
+    const ask = within(screen.getByRole('complementary', { name: 'Image to draw' }))
+    expect(container.querySelector('.magic-surface textarea, .magic-surface button')).toBeNull()
+    expect(ask.queryByRole('group')).toBeNull()
+    expect((ask.getByRole('button', { name: 'Draw' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(ask.getByLabelText('Magic prompt'), { target: { value: 'A quiet harbor' } })
+    expect((ask.getByRole('button', { name: 'Draw' }) as HTMLButtonElement).disabled).toBe(false)
+    expect((await saved()).blocks[0]).toMatchObject({ mode: 'image', prompt: 'A quiet harbor' })
   })
 })
 
@@ -213,15 +236,23 @@ describe('style', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open style' }))
     const panel = within(screen.getByRole('region', { name: 'Style panel' }))
     expect(panel.queryByText('Undo changes')).toBeNull()
+    // Folded, Style shows this story's own theme and nobody else's.
+    expect(container.querySelectorAll('.theme')).toHaveLength(1)
+    expect(panel.getByRole('button', { name: 'Theme' }).textContent).toBe('Your own mix')
+    fireEvent.click(panel.getByRole('button', { name: 'Theme' }))
     fireEvent.click(panel.getByRole('button', { name: 'Blueprint' }))
+    expect(panel.getByRole('button', { name: 'Theme' }).textContent).toBe('Blueprint')
     expect((await saved()).style.bg).not.toBe('#eef0e6')
     fireEvent.click(panel.getByRole('button', { name: 'Undo changes' }))
     expect((await saved()).style).toEqual(older().style)
-    expect(container.querySelectorAll('.theme')).toHaveLength(9)
+    expect(container.querySelectorAll('.theme')).toHaveLength(PRESETS.length + 1)
+    fireEvent.click(panel.getByRole('button', { name: 'Theme' }))
+    expect(panel.queryByRole('button', { name: 'Blueprint' })).toBeNull()
   })
   it('tries a theme on the page while the pointer rests there, and saves nothing', async () => {
     const { container } = await open(older())
     fireEvent.click(screen.getByRole('button', { name: 'Open style' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Theme' }))
     const themes = screen.getByRole('group', { name: 'Themes' })
     const page = container.querySelector('.write-root, [style*="--page-paper"]') as HTMLElement
     const paper = () => page.style.getPropertyValue('--paper')

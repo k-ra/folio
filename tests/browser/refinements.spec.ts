@@ -29,7 +29,7 @@ test('one margin action opens an existing conversation or sends an unsent edit, 
     .getByRole('button', { name: 'Your AI' })
     .click()
   await block.getByLabel('Prompt settings', { exact: true }).click()
-  await block.getByRole('button', { name: 'Create', exact: true }).click()
+  await block.getByRole('button', { name: 'Draw', exact: true }).click()
   const margin = block.getByRole('complementary', {
     name: 'Artifact edit instructions',
   })
@@ -94,8 +94,8 @@ for (const entry of ['saved story', 'new story', 'QA fixture']) {
     if (entry === 'new story') {
       await page.getByRole('button', { name: 'New Story', exact: true }).click()
       await page.getByPlaceholder('Begin.', { exact: true }).click()
-      await page.getByTitle('Add a block: magic, upload, padding or fancy text').click()
-      await page.getByRole('button', { name: '✳ magic', exact: true }).click()
+      await page.getByTitle(/^Add a block/).click()
+      await page.getByRole('button', { name: 'graphic', exact: true }).click()
     }
     const block = page
       .locator('.magic-block')
@@ -106,22 +106,16 @@ for (const entry of ['saved story', 'new story', 'QA fixture']) {
       await expect(prompt).not.toHaveValue('')
       expect(await prompt.evaluate((el) => el.matches(':placeholder-shown'))).toBe(false)
     }
-    for (const [mode, text] of [
-      ['Graphics', 'Ask for a diagram, a little world, a decorative animation, something to play with…'],
-      ['Image', 'Ask to generate an image of something you can almost see…'],
-      ['Data', 'Ask to visualize your data in some way…'],
-    ]) {
-      await block.getByRole('button', { name: mode, exact: true }).click()
-      await prompt.fill('A thought taking shape.')
-      expect(await prompt.evaluate((el) => el.matches(':placeholder-shown'))).toBe(false)
-      await expect(block.getByText(text, { exact: true })).toHaveCount(0)
-      await expect(prompt).toHaveAttribute('placeholder', text)
-      await expect(block.getByText('Prompt', { exact: true })).toHaveCount(0)
-      await prompt.fill('')
-      expect(await prompt.evaluate((el) => el.matches(':placeholder-shown'))).toBe(true)
-      await expect(prompt).toHaveAttribute('placeholder', text)
-      await expect(block.getByRole('button', { name: 'Create', exact: true })).toBeDisabled()
-    }
+    const text = 'A diagram, a little world, something to play with'
+    await prompt.fill('A thought taking shape.')
+    expect(await prompt.evaluate((el) => el.matches(':placeholder-shown'))).toBe(false)
+    await expect(block.getByText(text, { exact: true })).toHaveCount(0)
+    await expect(prompt).toHaveAttribute('placeholder', text)
+    await expect(block.getByText('Prompt', { exact: true })).toHaveCount(0)
+    await prompt.fill('')
+    expect(await prompt.evaluate((el) => el.matches(':placeholder-shown'))).toBe(true)
+    await expect(prompt).toHaveAttribute('placeholder', text)
+    await expect(block.getByRole('button', { name: 'Draw', exact: true })).toBeDisabled()
   })
 }
 

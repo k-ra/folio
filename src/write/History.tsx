@@ -55,7 +55,6 @@ export default function History({ story, open, toggle, restore }: Props) {
             boxSizing: 'border-box',
             maxHeight: '50vh',
             overflow: 'hidden',
-            borderRadius: 12,
             boxShadow: '0 24px 50px -24px rgba(0,0,0,.5)',
             padding: '16px 18px',
             display: 'flex',

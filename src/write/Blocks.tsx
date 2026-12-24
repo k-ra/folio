@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { FONTS, MONO } from '../model/constants'
-import type { Block } from '../model/types'
+import type { Block, MagicMode } from '../model/types'
 import AutoTextarea from '../ui/AutoTextarea'
 import type { WriteCtl } from './ctl'
 import MagicBlock from '../magic/MagicBlock'
@@ -19,6 +19,16 @@ const hairline: CSSProperties = {
   borderTop: '1px solid currentColor',
   paddingTop: 10,
 }
+
+/** What a new line can become. What kind of visual it is gets settled here, so the block never asks again. */
+const CHOICES: { name: string; type: 'magic' | 'media' | 'padding' | 'fancy'; mode?: MagicMode }[] = [
+  { name: 'image', type: 'magic', mode: 'image' },
+  { name: 'graphic', type: 'magic', mode: 'graphics' },
+  { name: 'chart', type: 'magic', mode: 'data' },
+  { name: 'upload', type: 'media' },
+  { name: 'padding', type: 'padding' },
+  { name: 'fancy text', type: 'fancy' },
+]
 
 /** Removing a block stays beside it, however wide the writer made it. */
 const beside = (b: Block) => {
@@ -94,7 +104,7 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
             e.stopPropagation()
             ctl.togglePicker(b.id)
           }}
-          title="Add a block: magic, upload, padding or fancy text"
+          title="Add a block: image, graphic, chart, upload, padding or fancy text"
           style={{
             position: 'absolute',
             zIndex: 6,
@@ -122,21 +132,21 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
             display: 'flex',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: 8,
+            gap: '4px 24px',
             minHeight: ctl.lineH,
             fontSize: V.size,
           }}
         >
-          {(['magic', 'media', 'padding', 'fancy'] as const).map((t) => (
+          {CHOICES.map((c) => (
             <button
-              key={t}
-              className="soft-pill"
+              key={c.name}
+              className="block-choice"
               onClick={(e) => {
                 e.stopPropagation()
-                ctl.pickType(b.id, t)
+                ctl.pickType(b.id, c.type, c.mode)
               }}
             >
-              {t === 'fancy' ? 'fancy text' : t === 'magic' ? '✳ magic' : t === 'media' ? 'upload' : t}
+              {c.name}
             </button>
           ))}
         </div>
@@ -261,7 +271,6 @@ function BlockRow({ ctl, b, i }: { ctl: WriteCtl; b: Block; i: number }) {
               marginLeft: -12,
               border: '1px solid currentColor',
               background: V.bg,
-              borderRadius: 6,
               cursor: 'ns-resize',
               opacity: sel || hov ? 1 : 0,
             }}

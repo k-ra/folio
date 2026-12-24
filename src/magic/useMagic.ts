@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { StoryUpdater } from '../model/store'
-import type { Attachment, BlockSize, MagicBlock, MagicLayout, MagicMode, Story, Style } from '../model/types'
+import type { Attachment, BlockSize, MagicBlock, MagicLayout, Story, Style } from '../model/types'
 import { newId } from '../model/util'
 import { commitArtifact, currentRevision, marginInstruction, restoreArtifact, updateMagic } from './state'
 import { connectedProvider, previewProvider, generationMode, type ArtifactProvider } from './provider'
@@ -166,10 +166,6 @@ export function useMagic(
       latest.current.update((s) => updateMagic(s, id, (b) => ({ ...b, size })), 'Resized'),
     setProvider: (id: string, provider: 'preview' | 'connected') =>
       patch(id, (b) => (b.status === 'rendering' ? b : { ...b, provider })),
-    setMode: (id: string, mode: MagicMode) =>
-      patch(id, (b) =>
-        b.status === 'rendering' || b.revision >= 0 ? b : { ...b, mode, error: undefined, status: 'prompt' },
-      ),
     setEdit: (id: string, editDraft: string) => patch(id, (b) => ({ ...b, editDraft })),
     attach: (id: string, files: Attachment[]) => {
       const block = latest.current.story.blocks.find((b) => b.id === id)

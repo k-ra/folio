@@ -11,7 +11,7 @@ test('Weave spans the block and visibly traces its paths', async ({ page }) => {
     .getByRole('button', { name: 'Your AI' })
     .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
   const loading = page.locator('.magic-loading.loading-weave')
   await expect(loading).toBeVisible()
   await expect

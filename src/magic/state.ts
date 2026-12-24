@@ -1,4 +1,4 @@
-import type { ArtifactOutput, ArtifactRevision, MagicBlock, Story, Style } from '../model/types'
+import type { ArtifactOutput, ArtifactRevision, MagicBlock, MagicMode, Story, Style } from '../model/types'
 import { newId } from '../model/util'
 import { sourceNames } from './source'
 
@@ -6,10 +6,10 @@ export const currentRevision = (b: MagicBlock): ArtifactRevision | undefined => 
 export const marginInstruction = (b: MagicBlock) => b.editDraft ?? currentRevision(b)?.instruction ?? ''
 export const hasUnsentInstruction = (b: MagicBlock) =>
   marginInstruction(b).trim() !== (currentRevision(b)?.instruction ?? '').trim()
-export const newMagicBlock = (id: string): MagicBlock => ({
+export const newMagicBlock = (id: string, mode: MagicMode = 'graphics'): MagicBlock => ({
   id,
   type: 'magic',
-  mode: 'graphics',
+  mode,
   prompt: '',
   status: 'prompt',
   attachments: [],

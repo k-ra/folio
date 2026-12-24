@@ -45,10 +45,6 @@ for (const width of [1440, 390]) {
     await prompt.getByLabel('Magic prompt', { exact: true }).click()
     await expect(prompt.getByLabel('Magic prompt', { exact: true })).toHaveCSS('outline-style', 'none')
     await expectOutline(prompt.locator('.magic-surface'), true)
-    await prompt.getByRole('button', { name: 'Data', exact: true }).click()
-    await expect(prompt.getByLabel('Prompt settings', { exact: true })).toBeVisible()
-    await expect(prompt.getByLabel('Attach files to data block')).toHaveCount(1)
-    await prompt.getByRole('button', { name: 'Graphics', exact: true }).click()
     await expect(prompt.getByLabel('Generation provider')).not.toBeVisible()
     await expect
       .poll(() =>

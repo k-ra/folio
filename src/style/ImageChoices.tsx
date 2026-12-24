@@ -14,7 +14,7 @@ export default function ImageChoices({
   return (
     <ChoiceGrid
       label="Image styles"
-      presentation="pills"
+      presentation="rows"
       choices={IMAGE_STUDIES.map((p) => ({
         id: p.id,
         label: p.label,

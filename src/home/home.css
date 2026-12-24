@@ -11,7 +11,6 @@
   display: grid;
   gap: 13px;
   box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.5);
-  border-radius: 8px;
   transform-origin: 100% 0;
   animation: open-up 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
@@ -157,7 +156,6 @@
   top: 6px;
   width: 32px;
   height: 28px;
-  border-radius: 999px;
   text-align: center;
   color: #111;
   background: rgb(255 255 255 / 0.82);
@@ -176,7 +174,6 @@
 .library-new {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
   text-align: center;
   font:
     300 19px/28px 'Instrument Sans',

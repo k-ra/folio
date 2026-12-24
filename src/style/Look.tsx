@@ -53,7 +53,7 @@ export default function Look({
 }) {
   return (
     <button
-      className="look soft-pill"
+      className="look soft-button"
       aria-label={`Look: ${lookName(mode, style)}`}
       title="Change the look"
       onClick={() => open(mode)}

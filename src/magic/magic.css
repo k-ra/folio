@@ -110,7 +110,6 @@ button:disabled {
   height: 9px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
-  border-bottom-right-radius: 3px;
   opacity: 0.55;
   transition: opacity 0.25s;
 }
@@ -152,14 +151,12 @@ button:disabled {
 .magic-surface {
   min-height: 0;
   position: relative;
-  border-radius: 8px;
   background: color-mix(in srgb, currentColor 4%, transparent);
   transition:
     background 0.3s,
     box-shadow 0.3s;
 }
 .magic-surface.has-artifact {
-  border-radius: 0;
   background: transparent;
 }
 .magic-surface.is-selected,
@@ -180,35 +177,81 @@ button:disabled {
 .magic-surface:focus {
   outline: none;
 }
-.magic-composer .magic-prompt:focus {
-  outline: none;
-}
-.magic-composer {
-  padding: 24px 26px 18px;
-  display: flex;
-  flex-direction: column;
-  min-height: 210px;
-  box-sizing: border-box;
-  gap: 18px;
-}
-.magic-prompt {
-  font-size: 20px;
-  line-height: 1.5;
-  letter-spacing: -0.3px;
-  flex: 1 0 auto;
-  min-height: 72px;
-}
-.magic-prompt::placeholder {
+.kind-face {
+  width: 30px;
   opacity: 0.4;
 }
-.magic-composer-footer {
+/* Before anything is drawn the page keeps only its place. Asking happens beside it, and both share one height. */
+.magic-block.is-asking {
+  display: grid;
+  grid-template-columns: 100% var(--margin-width);
+  gap: 0 var(--margin-gap);
+}
+.is-asking > .magic-surface {
+  min-height: 248px;
+  cursor: text;
+}
+.is-asking > .magic-surface:not(:has(.magic-progress)) {
+  display: grid;
+  place-items: center;
+}
+.is-asking > .magic-error {
+  grid-column: 1;
+}
+.block-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.is-asking > .block-ask {
+  position: relative;
+  inset: auto;
+  width: auto;
+}
+.ask-kind {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  align-self: stretch;
+  min-height: 28px;
+  font-size: 12px;
 }
-.create-button {
-  margin-left: auto;
+.ask-kind > span {
+  opacity: 0.6;
+}
+.ask-kind .menu {
+  position: relative;
+  inset: auto;
+}
+.artifact-margin .magic-prompt {
+  flex: none;
+  min-height: 66px;
+  max-height: 190px;
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 1;
+}
+.magic-prompt:focus {
+  outline: none;
+}
+.magic-prompt::placeholder {
+  opacity: 0.45;
+}
+.draw-button {
+  align-self: stretch;
+  text-align: left;
+}
+/* What a new line can become, on the line itself. */
+.block-choice {
+  opacity: 0.55;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+.block-choice:hover,
+.block-choice:focus-visible {
+  opacity: 1;
 }
 .magic-attachments {
   display: flex;
@@ -226,7 +269,6 @@ button:disabled {
   align-items: center;
   min-height: 28px;
   padding: 0 11px;
-  border-radius: 999px;
   background: color-mix(in srgb, currentColor 5%, transparent);
   cursor: pointer;
   transition: background 0.25s;
@@ -250,7 +292,6 @@ button:disabled {
   overflow-wrap: anywhere;
   gap: 8px;
   padding: 0 11px;
-  border-radius: 999px;
   background: color-mix(in srgb, currentColor 8%, transparent);
   animation: settle-in 0.4s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
@@ -258,7 +299,6 @@ button:disabled {
   width: 22px;
   height: 22px;
   margin-left: -8px;
-  border-radius: 50%;
   object-fit: cover;
 }
 .attachment-chip button {
@@ -407,6 +447,14 @@ button:disabled {
 }
 .margin-send:hover {
   opacity: 1;
+}
+.margin-send.is-ready {
+  align-items: center;
+  min-height: 30px;
+  padding: 0 14px;
+  opacity: 1;
+  color: var(--paper);
+  background: var(--ink);
 }
 summary {
   cursor: pointer;

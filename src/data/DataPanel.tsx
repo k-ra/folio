@@ -242,7 +242,7 @@ function FileView({
           />
           {!editing && (
             <button
-              className="ink-pill"
+              className="ink-button"
               disabled={!output}
               onClick={() => output && ctl.placeChart(file, output)}
             >
@@ -265,7 +265,7 @@ function FileView({
           </label>
           {range && (
             <button
-              className="soft-pill"
+              className="soft-button"
               aria-pressed={ranged}
               title={`${columnName(table, range.low)} to ${columnName(table, range.high)}`}
               onClick={() => change(ranged ? { low: undefined, high: undefined } : range)}
@@ -292,7 +292,7 @@ function FileView({
                   >
                     {c.number && spec && c.index !== spec.x ? (
                       <button
-                        className="soft-pill"
+                        className="soft-button"
                         aria-pressed={order >= 0}
                         title={order >= 0 ? 'Take out of the chart' : 'Draw this column'}
                         onClick={() => toggle(c.index)}
@@ -353,8 +353,8 @@ function FileView({
               }
             }}
           />
-          <button className="ink-pill" disabled={!ask.trim()}>
-            Create
+          <button className="ink-button" disabled={!ask.trim()}>
+            Draw
           </button>
         </form>
       ) : (

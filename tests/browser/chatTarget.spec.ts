@@ -104,7 +104,7 @@ test('changing selection keeps each artifact conversation and draft separate, in
   const storyChat = page.getByRole('region', { name: 'Chat', exact: true })
   await expect(storyChat).toBeVisible()
   await storyChat.getByLabel('Chat message').fill('Keep this story draft')
-  await rhythm.getByRole('button', { name: 'Create', exact: true }).click()
+  await rhythm.getByRole('button', { name: 'Draw', exact: true }).click()
   await expect(rhythm.locator('iframe')).toBeVisible()
   await rhythm.locator('iframe').contentFrame().getByRole('button').click()
   const chat = page.getByRole('region', { name: 'Artifact chat', exact: true })

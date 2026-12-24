@@ -38,7 +38,6 @@ export function WidthChoice({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
                 y="20"
                 width={id === 'column' ? 42 : 96}
                 height="19"
-                rx={id === 'column' ? 1.5 : 0}
               />
             </svg>
             {name}
