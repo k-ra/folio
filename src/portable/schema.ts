@@ -146,6 +146,12 @@ const block = z.discriminatedUnion('type', [
     type: z.literal('magic'),
     mode: z.enum(['image', 'graphics', 'data']),
     layout: z.enum(['column', 'full-bleed']).optional(),
+    size: z
+      .object({
+        width: z.number().min(80).max(4000).optional(),
+        height: z.number().min(40).max(4000).optional(),
+      })
+      .optional(),
     provider: z.enum(['preview', 'connected']).optional(),
     imageBackground: z.enum(['opaque', 'transparent']).optional(),
     prompt: text,

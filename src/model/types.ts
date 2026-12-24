@@ -91,6 +91,11 @@ export interface ArtifactRevision {
   style: Style
   provider?: 'preview' | 'connected'
 }
+/** Chosen by hand or in words. A side left out is automatic. */
+export interface BlockSize {
+  width?: number
+  height?: number
+}
 export interface MagicBlock {
   id: string
   type: 'magic'
@@ -98,6 +103,8 @@ export interface MagicBlock {
   imageBackground?: 'opaque' | 'transparent'
   /** Presentation only; changing width does not regenerate or replace an artifact. */
   layout?: MagicLayout
+  /** Belongs to the block, not to a version: undoing or redrawing keeps the size the writer chose. */
+  size?: BlockSize
   provider?: 'preview' | 'connected'
   prompt: string
   status: 'prompt' | 'rendering' | 'done' | 'error'

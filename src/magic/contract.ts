@@ -1,9 +1,10 @@
-import type { ArtifactOutput, Attachment, MagicLayout, MagicMode, Style } from '../model/types.js'
+import type { ArtifactOutput, Attachment, BlockSize, MagicLayout, MagicMode, Style } from '../model/types.js'
 
 /** Shared wire contract; no browser or provider implementation dependencies. */
 export interface GenerateRequest {
   mode: MagicMode
   layout?: MagicLayout
+  size?: BlockSize
   instruction: string
   originalPrompt: string
   attachments: Attachment[]

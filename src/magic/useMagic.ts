@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import type { StoryUpdater } from '../model/store'
-import type { Attachment, MagicBlock, MagicLayout, MagicMode, Story, Style } from '../model/types'
+import type { Attachment, BlockSize, MagicBlock, MagicLayout, MagicMode, Story, Style } from '../model/types'
 import { newId } from '../model/util'
 import { commitArtifact, currentRevision, marginInstruction, restoreArtifact, updateMagic } from './state'
 import { connectedProvider, previewProvider, generationMode, type ArtifactProvider } from './provider'
 import { sourceNames } from './source'
+import { applySize, measure, readSize } from './size'
 import { validateAttachments } from './limits'
 import { readConnection, useConnection } from '../ai/connection'
 
@@ -50,6 +51,37 @@ export function useMagic(
     const view = { ...style, ...(imageBackground ? { imageBackground } : {}) }
     const instruction = (text ?? (b.revision >= 0 ? marginInstruction(b) : b.prompt)).trim()
     if (!instruction) return
+    // A plain request about size needs no redraw, no connection and no new version.
+    const output = currentRevision(b)?.output
+    const sized = output && !removeBackground ? readSize(instruction) : null
+    const frame =
+      sized && output
+        ? applySize(b, sized.asks, measure(id), output.kind)
+        : { size: b.size, layout: b.layout }
+    if (sized) {
+      const same = JSON.stringify(frame) === JSON.stringify({ size: b.size, layout: b.layout })
+      latest.current.update((s) => {
+        const next = updateMagic(s, id, (x) => ({
+          ...x,
+          ...frame,
+          ...(sized.rest ? {} : { editDraft: undefined }),
+        }))
+        if (sized.rest) return next
+        const reply = same
+          ? 'It is already that size here.'
+          : sized.asks.some((ask) => 'auto' in ask)
+            ? 'Back to its automatic size.'
+            : 'Resized. The drawing itself is unchanged.'
+        return {
+          ...next,
+          chats: {
+            ...next.chats,
+            [id]: [...(next.chats[id] || []), { me: true, text: instruction }, { me: false, text: reply }],
+          },
+        }
+      }, 'Resized')
+      if (!sized.rest) return
+    }
     const requestId = newId(),
       controller = new AbortController()
     requests.current.set(id, { id: requestId, controller })
@@ -68,10 +100,11 @@ export function useMagic(
       controller.signal.throwIfAborted()
       const mode = removeBackground ? 'connected' : generationMode(b.provider, configured.configured)
       const provider = overrideProvider || (mode === 'connected' ? connectedProvider : previewProvider)
-      const output = await provider.generate(
+      const made = await provider.generate(
         {
           mode: b.mode,
-          layout: b.layout || 'column',
+          layout: frame.layout || 'column',
+          ...(frame.size ? { size: frame.size } : {}),
           instruction,
           originalPrompt: b.prompt,
           attachments: b.attachments,
@@ -84,7 +117,7 @@ export function useMagic(
       )
       if (!controller.signal.aborted)
         latest.current.update(
-          (s) => commitArtifact(s, id, requestId, instruction, output, view, sourceNames(b), mode),
+          (s) => commitArtifact(s, id, requestId, instruction, made, view, sourceNames(b), mode),
           'Artifact updated',
         )
     } catch (error) {
@@ -119,7 +152,18 @@ export function useMagic(
         true,
       ),
     setLayout: (id: string, layout: MagicLayout) =>
-      latest.current.update((s) => updateMagic(s, id, (b) => ({ ...b, layout })), 'Artifact layout'),
+      latest.current.update(
+        (s) =>
+          updateMagic(s, id, (b) => ({
+            ...b,
+            layout,
+            // Both choices are widths, so a width set by hand gives way. A chosen height stays.
+            ...(b.size ? { size: b.size.height ? { height: b.size.height } : undefined } : {}),
+          })),
+        'Artifact layout',
+      ),
+    setSize: (id: string, size?: BlockSize) =>
+      latest.current.update((s) => updateMagic(s, id, (b) => ({ ...b, size })), 'Resized'),
     setProvider: (id: string, provider: 'preview' | 'connected') =>
       patch(id, (b) => (b.status === 'rendering' ? b : { ...b, provider })),
     setMode: (id: string, mode: MagicMode) =>

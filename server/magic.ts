@@ -52,6 +52,12 @@ export function createMagicHandler(env: Env, root: string) {
         !r ||
         !['image', 'graphics', 'data'].includes(r.mode) ||
         (r.layout !== undefined && !['column', 'full-bleed'].includes(r.layout)) ||
+        (r.size !== undefined &&
+          (!r.size ||
+            typeof r.size !== 'object' ||
+            [r.size.width, r.size.height].some(
+              (side) => side !== undefined && !(typeof side === 'number' && side >= 40 && side <= 4000),
+            ))) ||
         typeof r.instruction !== 'string' ||
         !r.instruction.trim() ||
         r.instruction.length > 12000 ||
@@ -79,7 +85,11 @@ export function createMagicHandler(env: Env, root: string) {
         frame:
           r.layout === 'full-bleed'
             ? 'Full sheet width; responsive from mobile to desktop, height clamp(330px, 56.25% of sheet width, 720px). Use the whole available viewport, not a fixed-width inset.'
-            : 'Writing column; up to 560px wide and 330px tall, responsive down to mobile. The frame grows to fit taller content, up to 720px; use that only when the content needs it, and never size anything with vh.',
+            : `Writing column; up to ${r.size?.width || 560}px wide, responsive down to mobile. ${
+                r.size?.height
+                  ? `The writer chose a height of ${r.size.height}px. Compose for exactly that height.`
+                  : 'The frame takes the height of its content, usually about 330px. Give the content its own height in px, never vh or 100%.'
+              }`,
         style: generationStyle,
         visualDirection:
           r.mode === 'data'

@@ -38,10 +38,13 @@ export default function Chart({
   output,
   style,
   compact,
+  height,
 }: {
   output: ChartOutput
   style: Style
   compact: boolean
+  /** The whole chart, heading included, when the writer chose one. */
+  height?: number
 }) {
   const [active, setActive] = useState<number | null>(null)
   const uid = useId()
@@ -53,7 +56,7 @@ export default function Chart({
     if (!el || compact || typeof ResizeObserver === 'undefined') return
     const measure = () => {
       const width = el.clientWidth
-      if (width) setRoom(Math.max(260, Math.min(560, Math.round(width))))
+      if (width) setRoom(Math.max(260, Math.min(2000, Math.round(width))))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -66,7 +69,11 @@ export default function Chart({
   const bars = output.chartStyle === 'bar'
   const n = labels.length
   const w = compact ? 560 : room,
-    h = compact ? 150 : Math.round(120 + w * 0.286),
+    h = compact
+      ? 150
+      : height
+        ? Math.max(90, Math.round(height - 26))
+        : Math.round(Math.min(620, 120 + w * 0.286)),
     left = compact ? 4 : 44,
     bottom = h - 32,
     top = 22

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import type { MagicBlock as Magic, MagicMode } from '../model/types'
+import type { BlockSize, MagicBlock as Magic, MagicMode } from '../model/types'
 import type { WriteCtl } from '../write/ctl'
 import AutoTextarea from '../ui/AutoTextarea'
 import { currentRevision, hasUnsentInstruction, marginInstruction } from './state'
@@ -12,6 +12,8 @@ import AIConnection from '../ai/AIConnection'
 import { Segmented } from '../data/DataPanel'
 import { buildChart, readTable, storyFiles, suggest } from '../data/table'
 import Look from '../style/Look'
+import SizeHandle from './SizeHandle'
+import { COLUMN } from './size'
 import { sourceCaption } from './source'
 
 const MODES: { id: MagicMode; label: string; placeholder: string }[] = [
@@ -62,6 +64,10 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [working, revision])
+  // While the corner is being dragged the block shows that size; letting go saves it.
+  const [live, setLive] = useState<BlockSize | null>(null)
+  const size = live || b.size
+  const made = !fullBleed && revision ? size?.width : undefined
   const dataFile = b.mode === 'data' ? b.attachments.find((a) => a.kind === 'data') : undefined
   // Data already in the story is one press away; nobody uploads the same file twice.
   const waiting =
@@ -94,10 +100,23 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
   }
   return (
     <div
-      className={`magic-block ${fullBleed ? 'is-full-bleed' : ''}`}
+      className={[
+        'magic-block',
+        fullBleed && 'is-full-bleed',
+        made && 'is-made',
+        made && made > COLUMN && 'is-wide',
+        live && 'is-sizing',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-layout={b.layout || 'column'}
       data-testid={`magic-${b.id}`}
-      style={{ '--artifact-height': `${height}px` } as CSSProperties}
+      style={
+        {
+          '--artifact-height': `${height}px`,
+          ...(made ? { '--made-width': `${made}px` } : {}),
+        } as CSSProperties
+      }
       onClick={(e) => e.stopPropagation()}
     >
       <div
@@ -197,9 +216,20 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
                 output={revision.output}
                 style={{ ...ctl.V, strokeWidth: revision.style.strokeWidth }}
                 fullBleed={fullBleed}
+                size={size}
               />
             </div>
           )
+        )}
+        {revision && !working && (
+          <SizeHandle
+            id={b.id}
+            size={b.size}
+            image={revision.output.kind === 'image'}
+            fullBleed={fullBleed}
+            preview={setLive}
+            commit={(next) => ctl.magic.setSize(b.id, next)}
+          />
         )}
       </div>
       {revision && (

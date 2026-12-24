@@ -71,7 +71,7 @@ The bridge exists only in the local Vite dev server. A production deployment nee
 
 - Four attachments per block, at most 20 MB each and 40 MB total (decoded image bytes / UTF-8 text); the server allows up to 64 MB JSON including base64 overhead and prior output. CSVs still have up to 500 valid numeric rows.
 - Offline Data charts the first attached data file (up to 500 valid rows). Connected Data can use all attached data; the local Claude transport caps its input at 1 MB, and ordinary chat also has a 1 MB request limit. These model-context limits are separate from attachment storage limits. Oversized input yields a clear error, never silently truncated data.
-- Image/HTML rendering is a first pass: in the column an HTML frame starts at 330 px and grows once to fit its content, up to 720 px; and local image previews are illustrative SVG samples. They are labeled as samples.
+- Image/HTML rendering is a first pass: an HTML frame reports its content height to the page (`src/magic/Frame.tsx`) and scales to a height the writer chose; visuals written to fill the viewport keep 330 px; and local image previews are illustrative SVG samples. They are labeled as samples.
 - The original v1 localStorage payload remains intact. The new editor writes IndexedDB separately, so returning to the prior implementation still reads its original data.
 - Story history keeps 60 checkpoints; artifact history keeps 12 versions. These are local revision controls, not server backups.
 - The isolated playground provides the easiest way to review/revoke experiments. Current refinements are on `codex/object-states-story-styles`; Apply/history and playground Reset provide reversible review flows.

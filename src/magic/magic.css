@@ -50,11 +50,79 @@ button:disabled {
   grid-column: 1 / -1;
 }
 /* A full-bleed visual uses both margins; its notes return to the column below. */
-.magic-block.is-full-bleed > .artifact-margin {
+.magic-block.is-full-bleed > .artifact-margin,
+.magic-block.is-wide > .artifact-margin {
   position: relative;
   inset: auto;
   width: min(240px, 100%);
   margin: 16px 0 0 auto;
+}
+/* A width the writer chose, centered on the column and clear of the page's own controls. */
+.magic-block.is-made > .magic-surface {
+  --width: min(var(--made-width), max(100%, 100cqw - 240px));
+  width: var(--width);
+  margin-inline: calc((100% - var(--width)) / 2);
+}
+.magic-surface.has-artifact {
+  transition:
+    width 0.38s cubic-bezier(0.22, 0.8, 0.24, 1),
+    margin 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.is-sizing .magic-surface,
+.is-sizing .artifact-frame {
+  transition: none;
+}
+.size-handle {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.size-handle::before {
+  content: '';
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 3px;
+  opacity: 0.55;
+  transition: opacity 0.25s;
+}
+.size-handle:hover::before,
+.is-sizing .size-handle::before {
+  opacity: 1;
+}
+.magic-block:hover .size-handle,
+.magic-surface.is-selected .size-handle,
+.size-handle:focus-visible,
+.is-sizing .size-handle {
+  opacity: 1;
+}
+.is-full-bleed .size-handle {
+  right: 2px;
+  bottom: 2px;
+}
+@media (hover: none) {
+  .size-handle {
+    width: 44px;
+    height: 44px;
+    right: -26px;
+    bottom: -26px;
+    opacity: 1;
+  }
+  .size-handle::before {
+    right: 15px;
+    bottom: 15px;
+  }
 }
 .is-full-bleed .artifact-footer {
   position: relative;

@@ -11,12 +11,13 @@ export function LayoutSelect({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
       {(['column', 'full-bleed'] as const).map((layout) => (
         <button
           key={layout}
-          aria-pressed={(b.layout || 'column') === layout}
+          aria-pressed={(b.layout || 'column') === layout && !b.size?.width}
           onClick={() => ctl.magic.setLayout(b.id, layout)}
         >
           {layout === 'column' ? 'Column' : 'Full bleed'}
         </button>
       ))}
+      {b.size && <button onClick={() => ctl.magic.setSize(b.id)}>Automatic size</button>}
     </div>
   )
 }

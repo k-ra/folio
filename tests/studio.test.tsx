@@ -225,27 +225,75 @@ describe('style', () => {
   })
 })
 
-describe('visuals made with AI', () => {
-  it('gives an interactive visual the height it asks for, within limits, and ignores other windows', async () => {
+describe('the size of a visual', () => {
+  const tall = () => {
     const story = older()
     ;(story.blocks[1] as MagicBlock).revisions[1].output = {
       kind: 'html',
       html: '<p>Tall</p>',
       caption: 'Tall one',
     }
-    const { container } = await open(story)
-    const frame = container.querySelector<HTMLIFrameElement>('.artifact-frame')!
-    const say = (source: Window | null, folioHeight: unknown) =>
-      act(() => {
-        window.dispatchEvent(new MessageEvent('message', { source, data: { folioHeight } }))
-      })
+    return story
+  }
+  const frameOf = (container: HTMLElement) => container.querySelector<HTMLIFrameElement>('.artifact-frame')!
+  const say = (source: Window | null, data: unknown) =>
+    act(() => {
+      window.dispatchEvent(new MessageEvent('message', { source, data }))
+    })
+
+  it('follows its content up and down, and ignores other windows', async () => {
+    const { container } = await open(tall())
+    const frame = frameOf(container)
     expect(frame.style.height).toBe('330px')
-    say(window, 600)
+    say(window, { folioHeight: 600 })
     expect(frame.style.height).toBe('330px')
-    say(frame.contentWindow, 480)
-    expect(frame.style.height).toBe('480px')
-    say(frame.contentWindow, 99999)
-    expect(frame.style.height).toBe('720px')
+    say(frame.contentWindow, { folioHeight: 900 })
+    expect(frame.style.height).toBe('900px')
+    say(frame.contentWindow, { folioHeight: 140 })
+    expect(frame.style.height).toBe('140px')
+  })
+  it('keeps a size set by hand through versions, a file and publishing, and goes back to automatic', async () => {
+    const { container } = await open(tall())
+    const handle = screen.getByRole('button', { name: 'Resize' })
+    fireEvent.pointerDown(handle, { clientX: 0, clientY: 0, button: 0 })
+    fireEvent.pointerMove(handle, { clientX: 0, clientY: 90 })
+    expect(frameOf(container).style.height).toBe('420px')
+    fireEvent.pointerUp(handle)
+    let story = await saved()
+    expect((story.blocks[1] as MagicBlock).size).toEqual({ height: 420 })
+    say(frameOf(container).contentWindow, { folioHeight: 200 })
+    expect(frameOf(container).style.height).toBe('420px')
+    fireEvent.click(screen.getByRole('button', { name: 'Undo edit' }))
+    story = await saved()
+    expect((story.blocks[1] as MagicBlock).size).toEqual({ height: 420 })
+    expect(readBackup(backup(story)).blocks).toEqual(story.blocks)
+    expect(publication(story).blocks.find((b) => b.type === 'artifact')).toMatchObject({
+      size: { height: 420 },
+    })
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Resize' }))
+    expect((await saved()).blocks[1]).not.toHaveProperty('size.height')
+  })
+  it('resizes from the keyboard', async () => {
+    await open(tall())
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Resize' }), { key: 'ArrowUp', shiftKey: true })
+    expect(((await saved()).blocks[1] as MagicBlock).size).toEqual({ height: 266 })
+  })
+  it('does a plain request in words at once, with no AI, no new version and an answer in the chat', async () => {
+    const { container } = await open(tall())
+    fireEvent.change(screen.getByLabelText('Edit instruction'), {
+      target: { value: 'make it half the height' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send to chat' }))
+    const story = await saved()
+    const block = story.blocks[1] as MagicBlock
+    expect(block.size).toEqual({ height: 165 })
+    expect(block.revisions).toHaveLength(2)
+    expect(block.editDraft).toBeUndefined()
+    expect(story.chats.chart.map((m) => m.text)).toEqual([
+      'make it half the height',
+      'Resized. The drawing itself is unchanged.',
+    ])
+    expect(frameOf(container).style.height).toBe('165px')
   })
 })
 

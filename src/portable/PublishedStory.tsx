@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react'
-import type { Story, Style, FancyParams, ArtifactOutput } from '../model/types'
+import type { Story, Style, FancyParams, ArtifactOutput, BlockSize } from '../model/types'
 import { FONTS, MONO } from '../model/constants'
 import ArtifactView from '../magic/ArtifactView'
+import { COLUMN } from '../magic/size'
 import Backdrop from '../write/Backdrop'
 import { fancyStyle } from '../fancy/contract'
 import FormattedText from '../text/FormattedText'
@@ -18,6 +19,7 @@ type ReadingBlock =
       output: ArtifactOutput
       style: Style
       fullBleed: boolean
+      size?: BlockSize
     }
 export interface Publication {
   title: string
@@ -54,7 +56,18 @@ export default function PublishedStory({ story }: { story: Publication }) {
           <FormattedText text={story.title} marks={story.formatting?.title} />
         </h1>
         {story.blocks.map((b) => (
-          <section key={b.id} className={b.type === 'artifact' && b.fullBleed ? 'bleed' : undefined}>
+          <section
+            key={b.id}
+            className={
+              b.type !== 'artifact'
+                ? undefined
+                : b.fullBleed
+                  ? 'bleed'
+                  : (b.size?.width || 0) > COLUMN
+                    ? 'wide'
+                    : undefined
+            }
+          >
             {b.type === 'text' ? (
               <p>
                 <FormattedText text={b.text} marks={story.formatting?.[b.id]} />
@@ -72,7 +85,14 @@ export default function PublishedStory({ story }: { story: Publication }) {
               <Fancy text={b.text} marks={story.formatting?.[b.id]} params={b.fancy} style={s} />
             ) : (
               <figure>
-                <ArtifactView output={b.output} style={b.style} fullBleed={b.fullBleed} />
+                <div
+                  className={b.size?.width && !b.fullBleed ? 'sized' : undefined}
+                  style={
+                    b.size?.width ? ({ '--made-width': `${b.size.width}px` } as CSSProperties) : undefined
+                  }
+                >
+                  <ArtifactView output={b.output} style={b.style} fullBleed={b.fullBleed} size={b.size} />
+                </div>
                 {b.output.caption && <figcaption>{b.output.caption}</figcaption>}
               </figure>
             )}

@@ -8,7 +8,7 @@ import { useMagic } from '../src/magic/useMagic'
 import type { ArtifactProvider } from '../src/magic/provider'
 import { parseData } from '../src/magic/data'
 import { migrateStory } from '../src/model/migrate'
-import { sandboxDocument } from '../src/magic/ArtifactView'
+import { sandboxDocument } from '../src/magic/Frame'
 import { sourceCaption } from '../src/magic/source'
 
 const output = (caption: string): ArtifactOutput => ({
