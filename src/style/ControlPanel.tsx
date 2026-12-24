@@ -203,8 +203,9 @@ function Themes({ ctl, presets, selected }: { ctl: WriteCtl; presets: StylePrese
             key={p.id}
             aria-pressed={selected === p.id}
             style={{ background: paperOf(p.style), color: p.style.ink }}
-            onPointerEnter={(e) => {
-              if (e.pointerType !== 'mouse') return
+            onPointerMove={(e) => {
+              // The panel can also slide in under a pointer that isn't moving; that asks for nothing.
+              if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return
               clearTimeout(rest.current)
               rest.current = setTimeout(() => tryOn(style), REST_MS)
             }}

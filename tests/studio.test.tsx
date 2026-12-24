@@ -226,8 +226,8 @@ describe('style', () => {
     const page = container.querySelector('.write-root, [style*="--page-paper"]') as HTMLElement
     const paper = () => page.style.getPropertyValue('--paper')
     const before = paper()
-    const over = new MouseEvent('pointerover', { bubbles: true })
-    Object.defineProperty(over, 'pointerType', { value: 'mouse' })
+    const over = new MouseEvent('pointermove', { bubbles: true })
+    Object.defineProperties(over, { pointerType: { value: 'mouse' }, movementX: { value: 2 } })
     fireEvent(within(themes).getByRole('button', { name: 'Blueprint' }), over)
     await waitFor(() => expect(paper()).toBe('#2142a8'))
     expect(page.style.getPropertyValue('--page-paper')).toBe(before)

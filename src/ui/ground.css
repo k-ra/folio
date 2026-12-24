@@ -3,6 +3,7 @@
 .panel-slot,
 .menu-sheet,
 .quiet-popover {
+  --ink: var(--page-ink);
   color: var(--ink);
   background: var(--menu, var(--paper));
   font-family: 'Instrument Sans', sans-serif;
