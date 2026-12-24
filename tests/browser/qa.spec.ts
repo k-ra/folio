@@ -26,7 +26,6 @@ test('writing, ordinary margin notes, style history, and reload stay intact with
   await page.getByRole('button', { name: 'Open style' }).click()
   const style = page.getByRole('region', { name: 'Style panel', exact: true })
   await style.getByRole('button', { name: 'Background', exact: true }).click()
-  await style.getByText('Adjust colors', { exact: true }).click()
   await style.getByLabel('Paper color', { exact: true }).fill('#ebe5d9')
   await style.getByRole('button', { name: 'Close style' }).click()
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(235, 229, 217)')

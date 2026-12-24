@@ -32,6 +32,18 @@ button:disabled {
   opacity: 0.28;
   cursor: default;
 }
+/* The studio speaks in one voice; only the writer's words follow the story's font. */
+.magic-block,
+.fancy-tools,
+.block-choices,
+.artifact-margin,
+.fancy-margin,
+.story-sources {
+  font-family: 'Instrument Sans', sans-serif;
+}
+.artifact-words {
+  font-family: var(--words, inherit);
+}
 .magic-block {
   position: relative;
   margin: 16px 0;
@@ -137,24 +149,6 @@ button:disabled {
   top: 8px;
   right: 0;
 }
-.artifact-layout {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 14px;
-  font-size: 11px;
-}
-.artifact-layout button {
-  opacity: 0.45;
-}
-.artifact-layout button[aria-pressed='true'],
-.artifact-layout button:hover {
-  opacity: 1;
-}
-.artifact-layout button[aria-pressed='true'] {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .magic-surface {
   min-height: 0;
   position: relative;
@@ -188,43 +182,6 @@ button:disabled {
 }
 .magic-composer .magic-prompt:focus {
   outline: none;
-}
-.prompt-settings {
-  position: static;
-}
-.prompt-settings summary {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  list-style: none;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0 2px;
-  font-size: 20px;
-  opacity: 0.5;
-}
-.prompt-settings summary::-webkit-details-marker {
-  display: none;
-}
-.prompt-settings summary:hover,
-.prompt-settings[open] summary {
-  opacity: 1;
-}
-.prompt-settings-popover {
-  position: absolute;
-  top: 36px;
-  right: 8px;
-  z-index: 3;
-  padding: 14px 16px;
-  border: 0;
-  box-shadow: 0 6px 20px #00000008;
-  width: 170px;
-  max-width: calc(100% - 16px);
-  box-sizing: border-box;
-}
-.prompt-settings-popover .generation-select {
-  opacity: 0.8;
-  width: 100%;
 }
 .magic-composer {
   padding: 24px 26px 18px;
@@ -305,15 +262,6 @@ button:disabled {
 }
 .attachment-chip button {
   margin-left: 3px;
-}
-.generation-select {
-  align-self: flex-start;
-  max-width: 100%;
-  font:
-    10px/1.5 'Instrument Sans',
-    sans-serif;
-  opacity: 0.55;
-  cursor: pointer;
 }
 .magic-progress {
   position: relative;
@@ -465,42 +413,6 @@ summary {
 }
 summary::-webkit-details-marker {
   display: none;
-}
-.artifact-settings {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  z-index: 4;
-  font-size: 11px;
-}
-.artifact-settings > summary {
-  padding: 0 4px;
-  font-size: 20px;
-  line-height: 1;
-  opacity: 0.5;
-}
-.artifact-settings-popover {
-  border-radius: 8px;
-  position: absolute;
-  right: 0;
-  top: 24px;
-  width: min(290px, calc(100vw - 106px));
-  max-height: 55vh;
-  overflow: auto;
-  padding: 0 20px;
-  border-block: 20px solid transparent;
-  box-sizing: border-box;
-  box-shadow: 0 6px 28px #00000016;
-}
-.artifact-settings-popover p {
-  overflow-wrap: anywhere;
-}
-.artifact-settings-popover summary {
-  opacity: 0.65;
-}
-.artifact-settings-popover summary:hover,
-.artifact-settings-popover details[open] > summary {
-  opacity: 1;
 }
 .story-sources {
   font-size: 11px;

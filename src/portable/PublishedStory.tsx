@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { Story, Style, FancyParams, ArtifactOutput, BlockSize } from '../model/types'
 import { FONTS, MONO } from '../model/constants'
+import { titleLook } from '../model/title'
 import ArtifactView from '../magic/ArtifactView'
 import { COLUMN } from '../magic/size'
 import Backdrop from '../write/Backdrop'
@@ -52,7 +53,7 @@ export default function PublishedStory({ story }: { story: Publication }) {
           } as CSSProperties
         }
       >
-        <h1 style={{ fontFamily: FONTS[s.headerFont], fontWeight: 400 }}>
+        <h1 style={titleLook(s)}>
           <FormattedText text={story.title} marks={story.formatting?.title} />
         </h1>
         {story.blocks.map((b) => (

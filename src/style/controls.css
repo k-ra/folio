@@ -11,8 +11,6 @@
     color 0.25s;
 }
 .panel-slot {
-  /* On a phone it slides over the page, so the page never shows through. */
-  background: var(--paper);
   transition: width 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 /* Following a drag must feel attached to the pointer, not eased after it. */
@@ -132,31 +130,121 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 0 0 22px;
-  margin-bottom: 3px;
-}
-.control-field select {
-  width: 100%;
-  font-size: 15px;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  padding: 10px;
-  box-sizing: border-box;
-  padding-bottom: 8px;
-  appearance: auto;
+  margin: 0 0 20px;
 }
 .control-field textarea {
   font-size: 13px;
-  min-height: 66px;
+  min-height: 72px;
   line-height: 1.6;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  padding: 10px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  padding: 12px 14px;
+  border-radius: 12px;
   box-sizing: border-box;
-  padding-bottom: 12px;
 }
-.control-field input[type='range'] {
+.control-field textarea::placeholder {
+  opacity: 0.45;
+}
+.style-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 22px;
+}
+.style-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.style-row > span:first-child {
+  flex: none;
+  width: 64px;
+  opacity: 0.6;
+}
+.style-row > output {
+  flex: none;
+  width: 22px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+.style-row .segmented {
+  flex: 1;
+}
+.style-row .segmented button {
+  padding: 0 4px;
+}
+.pick {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.pick select {
   width: 100%;
-  accent-color: currentColor;
+  min-height: 32px;
+  padding: 0 30px 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  transition: background 0.25s;
+}
+.pick select:hover {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.pick option {
+  color: #111;
+  background: #fff;
+}
+.pick::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 5px;
+  height: 5px;
+  border-right: 1.2px solid;
+  border-bottom: 1.2px solid;
+  transform: rotate(45deg);
+  opacity: 0.6;
+  pointer-events: none;
+}
+/* A hairline and a dot, in the page's ink. The browser's own slider belongs to nobody's theme. */
+.slider {
+  --line: color-mix(in srgb, currentColor 18%, transparent);
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  appearance: none;
+  background:
+    linear-gradient(currentColor, currentColor) 0 50% / calc(var(--at) * 100%) 1.5px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 1.5px no-repeat;
   cursor: pointer;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.slider:hover::-webkit-slider-thumb,
+.slider:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.slider:focus-visible {
+  outline-offset: 2px;
 }
 .control-options {
   display: flex;
@@ -174,41 +262,70 @@
 .control-options button[aria-pressed='true'] {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
-.control-help {
-  font-size: 12px;
-  line-height: 1.65;
-  opacity: 0.55;
-  margin: 0 0 24px;
-}
 .palette-presets {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 .palette-presets button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  font-size: 11px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.palette-presets button span {
-  font-size: 20px;
+.palette-presets button::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.palette-presets button:hover {
+  transform: scale(1.1);
+}
+.palette-presets button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3.5px var(--ink);
 }
 .color-field {
-  display: flex;
-  gap: 12px;
+  display: inline-flex;
+  gap: 9px;
   align-items: center;
-  font:
-    12px 'IBM Plex Mono',
-    monospace;
-}
-.color-field input {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  padding: 0;
+  font-size: 13px;
   cursor: pointer;
+}
+.color-field span {
+  opacity: 0.6;
+}
+.color-pair {
+  display: flex;
+  gap: 24px;
+  margin: 2px 0 4px;
+}
+:is(.color-field, .gradient-colors) input[type='color'] {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type='color']::-webkit-color-swatch {
+  border: 0;
+}
+input[type='color']::-moz-color-swatch {
+  border: 0;
 }
 .control-footer {
   display: flex;
@@ -225,24 +342,6 @@
     sans-serif;
   letter-spacing: 1.1px;
   margin: 0;
-}
-.artifact-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-}
-.artifact-details .magic-attachments {
-  padding: 12px 0;
-}
-.artifact-details .generation-select {
-  margin-bottom: 8px;
-}
-.artifact-details .artifact-version {
-  opacity: 1;
-  gap: 12px;
-  margin: 12px 0;
-  flex-wrap: wrap;
 }
 .chat-messages {
   flex: 1;
@@ -266,13 +365,6 @@
 .chat-message:not(.from-me) p {
   opacity: 0.65;
 }
-.chat-empty {
-  margin: auto 0;
-  font-size: 22px;
-  line-height: 1.4;
-  opacity: 0.3;
-  letter-spacing: -0.4px;
-}
 .chat-working {
   display: flex;
   gap: 10px;
@@ -281,51 +373,87 @@
   opacity: 0.5;
 }
 .chat-footer {
-  padding-top: 18px;
+  padding-top: 14px;
 }
-.chat-footer textarea {
-  font-size: 13px;
-  line-height: 1.6;
-  min-height: 45px;
+/* One soft plate: what it is about, what you say, and send. */
+.chat-composer {
+  padding: 12px 12px 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  transition: background 0.25s;
+}
+.chat-composer:focus-within {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.chat-composer textarea {
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 44px;
   max-height: 180px;
   overflow: auto;
 }
-.chat-footer textarea:focus {
+.chat-composer textarea:focus {
   outline: none;
 }
-.chat-footer textarea:focus-visible {
-  background: color-mix(in srgb, currentColor 3%, transparent);
+.chat-composer textarea::placeholder {
+  opacity: 0.45;
 }
 .chat-send-row {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  font-size: 11px;
+  gap: 10px;
+  margin-top: 6px;
 }
-.chat-send-row .eyebrow {
-  font-size: 7px;
+.web-toggle svg {
+  flex: none;
+}
+.chat-send {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--ink);
+  transition:
+    opacity 0.25s,
+    transform 0.25s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.chat-send:hover:enabled {
+  transform: translateY(-1px);
+}
+.chat-send:disabled {
+  opacity: 0.18;
 }
 .chat-focus {
   display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-  font-size: 11px;
-  opacity: 0.55;
   align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 8px -4px;
+  padding-left: 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  animation: settle-in 0.35s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 .chat-focus span {
   min-width: 0;
-  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  opacity: 0.75;
 }
 .chat-focus button {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
+  opacity: 0.55;
+}
+.chat-focus button:hover {
+  opacity: 1;
 }
 .workspace-loading {
   padding: 40px;
@@ -650,8 +778,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 112px;
+  height: 104px;
   overflow: hidden;
+  border-radius: 10px;
   background: color-mix(in srgb, currentColor 3%, transparent);
   transition: background 0.2s;
 }
@@ -675,12 +804,6 @@
 .choice-name > span {
   font-size: 7px;
   align-self: center;
-}
-.choice-card small {
-  display: block;
-  margin-top: 3px;
-  font-size: 11px;
-  opacity: 0.55;
 }
 .choice-grid--pills {
   gap: 10px 8px;
@@ -753,8 +876,8 @@
 /* Themes wear the writer's own title and first lines. */
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
 }
 .theme-card {
   min-width: 0;
@@ -771,18 +894,26 @@
   opacity: 1;
 }
 .theme-page {
+  position: relative;
   display: block;
   box-sizing: border-box;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  padding: 15px 14px;
-  border-radius: 3px;
+  padding: 11px 10px;
+  border-radius: 4px;
   box-shadow:
     0 0 0 1px color-mix(in srgb, currentColor 9%, transparent),
     0 10px 22px -16px rgb(0 0 0 / 0.55);
   transition:
     transform 0.4s cubic-bezier(0.22, 0.8, 0.24, 1),
     box-shadow 0.4s;
+}
+/* A few lines of the writer's own, then the drawing this theme would make. */
+.theme-page svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 40%;
 }
 .theme-card:hover .theme-page {
   transform: translateY(-3px);
@@ -795,19 +926,20 @@
 .theme-page b {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+  line-height: 1.08;
 }
-.theme-page span {
-  display: block;
-  margin-top: 8px;
-  font-size: 8px;
-  line-height: 1.65;
-  opacity: 0.7;
+.theme-page > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: 6px;
+  font-size: 6px;
+  line-height: 1.6;
+  opacity: 0.75;
 }
 .keep-mix {
   margin-top: 18px;
@@ -886,17 +1018,11 @@
     transform: translateY(8px);
   }
 }
-.quiet-popover,
-.artifact-settings-popover,
-.prompt-settings-popover {
+.quiet-popover {
   animation: open-up 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 .quiet-popover {
   transform-origin: 0 100%;
-}
-.artifact-settings-popover,
-.prompt-settings-popover {
-  transform-origin: 100% 0;
 }
 @keyframes open-up {
   from {
@@ -927,6 +1053,16 @@
   syntax: '<color>';
   inherits: true;
   initial-value: #fdfbf6;
+}
+@property --page-paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fdfbf6;
+}
+@property --page-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #111111;
 }
 @property --ink {
   syntax: '<color>';

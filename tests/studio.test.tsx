@@ -8,6 +8,7 @@ import type { MagicBlock, Story } from '../src/model/types'
 import { dateOf } from '../src/model/util'
 import { exportHtml, publication } from '../src/portable/export'
 import { backup, readBackup } from '../src/portable/backup'
+import { PRESETS } from '../src/style/presets'
 
 vi.mock('../src/model/storage', () => ({ loadWorkspace: vi.fn(), saveWorkspace: vi.fn() }))
 
@@ -313,5 +314,74 @@ describe('writing', () => {
     expect(dateOf({ id: born, date: 'TODAY' }, now)).toMatch(/^SEP 15$/)
     expect(dateOf({ id: 'b' + now.getTime().toString(36) + '0', date: 'TODAY' }, now)).toBe('TODAY')
     expect(dateOf({ id: 's-notebook', date: 'DEMO' }, now)).toBe('DEMO')
+  })
+})
+
+describe('style and menus', () => {
+  it('keeps every template readable, portable and set in its own title', () => {
+    const light = (hex: string) => {
+      const [r, g, b] = [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    for (const { style } of PRESETS) {
+      const grounds = [
+        style.bg,
+        ...(style.backdrop === 'gradient'
+          ? [style.backgroundFrom!, style.backgroundVia!, style.backgroundTo!]
+          : []),
+      ]
+      for (const ground of grounds) {
+        const [high, low] = [light(ground), light(style.ink)].sort((a, b) => b - a)
+        expect((high + 0.05) / (low + 0.05)).toBeGreaterThan(4.5)
+      }
+      const story = { ...older(), style }
+      expect(readBackup(backup(story)).style).toEqual(style)
+      expect(publication(story).style.title).toBe(style.title)
+    }
+  })
+  it('sets a title and publishes it the same way', async () => {
+    await open(older())
+    fireEvent.click(screen.getByRole('button', { name: 'Open style' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }))
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Title' })).getByRole('button', { name: 'Italic' }),
+    )
+    const story = await saved()
+    expect(story.style.title).toBe('italic')
+    expect(exportHtml(story)).toContain('font-style:italic')
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Title' })).getByRole('button', { name: 'Plain' }),
+    )
+    expect((await saved()).style.title).toBeUndefined()
+  })
+  it('opens the block menu, offers only what can be done, and closes with Escape', async () => {
+    await open(older())
+    const dots = screen.getByRole('button', { name: 'Artifact settings' })
+    fireEvent.click(dots)
+    const menu = within(screen.getByRole('group', { name: 'Artifact settings choices' }))
+    expect(menu.getByRole('button', { name: 'Column' }).getAttribute('aria-pressed')).toBe('true')
+    // No AI is connected, so there is no question about who draws.
+    expect(menu.queryByRole('group', { name: 'Generation provider' })).toBeNull()
+    fireEvent.click(menu.getByRole('button', { name: 'Full bleed' }))
+    expect(chartOf(await saved()).layout).toBe('full-bleed')
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: 'Artifact settings choices' })).toBeNull()
+  })
+  it('keeps chat settings with the conversation and the web switch with the message', async () => {
+    await open(older())
+    fireEvent.click(screen.getByRole('button', { name: 'Open chat' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Browse the web' }))
+    fireEvent.change(screen.getByLabelText('Public search topic'), { target: { value: 'whales' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Chat settings' }))
+    fireEvent.change(screen.getByLabelText('Chat system prompt'), { target: { value: 'Ask me things.' } })
+    expect((await saved()).chatSettings).toEqual({
+      browsing: true,
+      searchTopic: 'whales',
+      systemPrompt: 'Ask me things.',
+    })
+    fireEvent.click(screen.getByRole('button', { name: "Back to Folio's own" }))
+    expect((await saved()).chatSettings?.systemPrompt).toBeUndefined()
   })
 })

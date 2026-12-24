@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { FONTS } from '../model/constants'
 import AutoTextarea from '../ui/AutoTextarea'
 import type { WriteCtl } from './ctl'
 import { focusLabel } from './focus'
@@ -8,7 +7,7 @@ import { currentRevision } from '../magic/state'
 import DataPanel from '../data/DataPanel'
 import Markdown from '../text/Markdown'
 import { IndexContents, type IndexStudy } from './IndexStudy'
-import ChatSettings from './ChatSettings'
+import { ChatMenu, WebToggle, WebTopic } from './ChatSettings'
 
 export default function Panel({
   ctl,
@@ -21,7 +20,7 @@ export default function Panel({
   indexBeside?: boolean
   canSplitIndex?: boolean
 }) {
-  const { panel, story, S } = ctl
+  const { panel, story } = ctl
   const bottom = useRef<HTMLDivElement>(null)
   const key = panel?.kind === 'block' ? panel.id : panel?.kind
   const msgs = (key && story.chats[key]) || []
@@ -87,9 +86,6 @@ export default function Panel({
         className="chat-panel conversation-chat"
         aria-label={artifact ? 'Artifact chat' : fancy ? 'Text styling chat' : title}
         style={{
-          background: S.bg,
-          color: S.ink,
-          fontFamily: FONTS[S.bodyFont],
           display: index?.open && !indexBeside ? 'none' : undefined,
         }}
       >
@@ -97,19 +93,13 @@ export default function Panel({
           <h2>{index && !indexBeside ? tabs : title.toUpperCase()}</h2>
           <span className="panel-header-actions">
             {splitButton}
+            {panel?.kind === 'chat' && <ChatMenu ctl={ctl} />}
             <button aria-label="Close chat panel" onClick={ctl.closePanel}>
               ×
             </button>
           </span>
         </header>
         <div className="chat-messages" role="log" aria-label="Conversation">
-          {!msgs.length && (
-            <div className="chat-empty">
-              {editable
-                ? 'Keep the good parts. Change the rest.'
-                : 'A second pair of eyes, whenever you need one.'}
-            </div>
-          )}
           {msgs.map((m, i) => (
             <div key={i} className={'chat-message ' + (m.me ? 'from-me' : '')}>
               {m.focus && <div className="eyebrow">{m.focus}</div>}
@@ -139,42 +129,64 @@ export default function Panel({
           <div ref={bottom} />
         </div>
         <footer className="chat-footer">
-          {panel?.kind === 'chat' && <ChatSettings ctl={ctl} />}
-          {focus && (
-            <div className="chat-focus" aria-label={editable ? 'Editing artifact' : 'Chat reference'}>
-              <span title={[focus.kind, focus.quote].filter(Boolean).join(' · ')}>
-                {focus.kind}
-                {focus.quote ? ` · ${focus.quote}` : ''}
-              </span>
-              <button aria-label="Clear chat focus" title="Return to story chat" onClick={ctl.clearFocus}>
-                ×
+          <div className="chat-composer">
+            {focus && (
+              <div className="chat-focus" aria-label={editable ? 'Editing artifact' : 'Chat reference'}>
+                <span title={[focus.kind, focus.quote].filter(Boolean).join(' · ')}>
+                  {focus.kind}
+                  {focus.quote ? ` · ${focus.quote}` : ''}
+                </span>
+                <button aria-label="Clear chat focus" title="Return to story chat" onClick={ctl.clearFocus}>
+                  ×
+                </button>
+              </div>
+            )}
+            <AutoTextarea
+              markdown
+              data-id="chat"
+              aria-label="Chat message"
+              placeholder={
+                fancy
+                  ? 'How should this text feel?'
+                  : artifact
+                    ? 'What should change next?'
+                    : 'Ask about the piece…'
+              }
+              value={ctl.chatInput}
+              onChange={(e) => ctl.setChatInput(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  void ctl.sendChat()
+                }
+              }}
+            />
+            {panel?.kind === 'chat' && <WebTopic ctl={ctl} />}
+            <div className="chat-send-row">
+              {panel?.kind === 'chat' && <WebToggle ctl={ctl} />}
+              <button
+                className="chat-send"
+                aria-label="Send"
+                disabled={working || !ctl.chatInput.trim()}
+                onClick={ctl.sendChat}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 12V2.5M3 6.3 7 2.3l4 4"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </div>
-          )}
-          <AutoTextarea
-            markdown
-            data-id="chat"
-            aria-label="Chat message"
-            placeholder={
-              fancy
-                ? 'How should this text feel?'
-                : artifact
-                  ? 'What should change next?'
-                  : 'Ask about the piece…'
-            }
-            value={ctl.chatInput}
-            onChange={(e) => ctl.setChatInput(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                void ctl.sendChat()
-              }
-            }}
-          />
-          <div className="chat-send-row">
-            <button disabled={working || !ctl.chatInput.trim()} onClick={ctl.sendChat}>
-              Send
-            </button>
           </div>
         </footer>
       </section>
@@ -183,9 +195,6 @@ export default function Panel({
           className="chat-panel index-panel"
           aria-label="Index"
           style={{
-            background: S.bg,
-            color: S.ink,
-            fontFamily: FONTS[S.bodyFont],
             display: index.open || indexBeside ? undefined : 'none',
           }}
         >

@@ -101,9 +101,11 @@ for (const width of [1440, 390]) {
     await panel.getByRole('button', { name: 'Close style' }).click()
     const artifact = page.getByTestId('magic-whales-abundance')
     await artifact.getByLabel('Artifact settings', { exact: true }).click()
-    await artifact.getByText('Sources & generation', { exact: true }).click()
-    await artifact.getByLabel('Generation provider').selectOption('live')
-    await artifact.getByRole('button', { name: 'Regenerate', exact: true }).click()
+    await artifact
+      .getByRole('group', { name: 'Generation provider' })
+      .getByRole('button', { name: 'Your AI' })
+      .click()
+    await artifact.getByRole('button', { name: 'Draw again', exact: true }).click()
     await expect.poll(() => generations.length).toBe(1)
     expect(generations[0].style.dataDirection).toBe(result.direction)
     expect(generations[0].style.customStyles).toBeUndefined()
@@ -153,7 +155,7 @@ test('the maker is reversible, preserves drafts between modes, and never require
   await panel.getByRole('button', { name: 'Make a preview', exact: true }).click()
   await expect(panel.getByRole('heading', { name: 'Study 1' })).toBeVisible()
   await panel.getByRole('button', { name: 'Undo last refinement' }).click()
-  await expect(panel.getByRole('heading', { name: 'What do you have in mind?' })).toBeVisible()
+  await expect(panel.locator('.style-custom-name')).toHaveCount(0)
   // Begin again; undoing an initial preview must not leave hidden direction/history behind.
   requests.length = 0
   await panel.getByLabel('Custom style message').fill('Orbital paths that react to touch')

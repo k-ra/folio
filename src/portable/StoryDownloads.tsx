@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { Story } from '../model/types'
 import { backup, download, filename, storyText } from './backup'
-import { publicationDownload } from './export'
 
 export default function StoryDownloads({ story }: { story: Story }) {
   const [choosing, setChoosing] = useState(false),
@@ -56,6 +55,8 @@ export default function StoryDownloads({ story }: { story: Story }) {
               title="Publication: HTML, or a ZIP when images or datasets are included"
               onClick={() =>
                 void act(async () => {
+                  // The reader and its fonts are heavy; they arrive when a page is made.
+                  const { publicationDownload } = await import('./export')
                   const file = await publicationDownload(story, notes)
                   download(file.data as BlobPart, file.type, filename(story) + file.extension)
                   setMessage(file.notice)

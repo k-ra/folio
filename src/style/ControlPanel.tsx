@@ -7,6 +7,7 @@ import StyleWorkspace from './StyleWorkspace'
 import { LookFace, lookName } from './Look'
 import { gradientCss } from './backgrounds'
 import { excerptOf } from '../model/util'
+import { titleLook } from '../model/title'
 import type { CustomStyleCategory, Style } from '../model/types'
 
 const CATEGORIES: { id: Category; name: string }[] = [
@@ -51,12 +52,7 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
   }
   const title = CATEGORIES.find((c) => c.id === category)?.name || 'Style'
   return (
-    <section
-      ref={panel}
-      className="control-panel"
-      aria-label="Style panel"
-      style={{ background: 'var(--paper)', color: 'var(--ink)', fontFamily: FONTS[d.bodyFont] }}
-    >
+    <section ref={panel} className="control-panel" aria-label="Style panel">
       <header className="panel-header">
         <div>
           {category && (
@@ -190,6 +186,28 @@ const paperOf = (style: Style) =>
       ? `url(${JSON.stringify(style.backdropSrc)}) center / cover ${style.bg}`
       : style.bg
 
+const SAMPLE = { plain: 11, large: 17, italic: 16, heavy: 17 }
+
+const DRAWINGS: Record<Style['chartStyle'], string> = {
+  line: 'M0 30C14 30 18 9 32 12S52 34 66 26 88 6 100 10',
+  bar: 'M10 40V24M22 40V14M34 40V28M46 40V8M58 40V19M70 40V12M82 40V26M94 40V5',
+  area: 'M0 40V28C16 26 22 12 38 16S62 32 76 22 92 12 100 14V40Z',
+}
+function Drawing({ shape }: { shape: Style['chartStyle'] }) {
+  return (
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+      <path
+        d={DRAWINGS[shape]}
+        fill={shape === 'area' ? 'currentColor' : 'none'}
+        fillOpacity=".22"
+        stroke="currentColor"
+        strokeWidth={shape === 'bar' ? 5 : 1}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  )
+}
+
 /** A theme is easiest to judge on the writer's own first lines. */
 function ThemePage({ style, title, text }: { style: Style; title: string; text: string }) {
   return (
@@ -200,8 +218,9 @@ function ThemePage({ style, title, text }: { style: Style; title: string; text: 
         { background: paperOf(style), color: style.ink, fontFamily: FONTS[style.bodyFont] } as CSSProperties
       }
     >
-      <b style={{ fontFamily: FONTS[style.headerFont] }}>{title || 'Untitled'}</b>
-      <span>{text.slice(0, 220)}</span>
+      <b style={{ ...titleLook(style), fontSize: SAMPLE[style.title || 'plain'] }}>{title || 'Untitled'}</b>
+      <span>{text.slice(0, 160)}</span>
+      <Drawing shape={style.chartStyle} />
     </span>
   )
 }

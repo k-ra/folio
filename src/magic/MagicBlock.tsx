@@ -7,7 +7,8 @@ import { readAttachment } from './data'
 import ArtifactView from './ArtifactView'
 import Loading from './Loading'
 import MarginNote from '../write/MarginNote'
-import ArtifactControls, { Attachments, GenerationSelect, LayoutSelect, Versions } from './ArtifactControls'
+import ArtifactMenu, { Attachments, DrawnBy, Versions, WidthChoice } from './ArtifactControls'
+import Menu from '../ui/Menu'
 import AIConnection from '../ai/AIConnection'
 import { Segmented } from '../data/DataPanel'
 import { buildChart, readTable, storyFiles, suggest } from '../data/table'
@@ -137,13 +138,14 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
       >
         {!revision && !working && (
           <>
-            <details className="prompt-settings">
-              <summary aria-label="Prompt settings">···</summary>
-              <div className="prompt-settings-popover" style={{ background: ctl.V.bg }}>
-                <LayoutSelect b={b} ctl={ctl} />
-                <GenerationSelect b={b} ctl={ctl} />
-              </div>
-            </details>
+            <Menu label="Prompt settings">
+              {() => (
+                <>
+                  <WidthChoice b={b} ctl={ctl} />
+                  <DrawnBy b={b} ctl={ctl} />
+                </>
+              )}
+            </Menu>
             <div className="magic-composer">
               <AutoTextarea
                 aria-label="Magic prompt"
@@ -245,16 +247,7 @@ export default function MagicBlock({ b, ctl }: { b: Magic; ctl: WriteCtl }) {
               onFocus={() => ctl.selectBlock(b.id)}
             />
             <Versions b={b} ctl={ctl} />
-            <details className="artifact-settings">
-              <summary aria-label="Artifact settings">···</summary>
-              <div className="artifact-settings-popover" style={{ background: ctl.V.bg }}>
-                <details>
-                  <summary>Original prompt</summary>
-                  <p>{b.prompt}</p>
-                </details>
-                <ArtifactControls b={b} ctl={ctl} />
-              </div>
-            </details>
+            <ArtifactMenu b={b} ctl={ctl} />
             <div className="artifact-caption" title={sourceCaption(b)}>
               {sourceCaption(b)}
             </div>

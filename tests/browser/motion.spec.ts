@@ -6,7 +6,10 @@ test('Weave spans the block and visibly traces its paths', async ({ page }) => {
   await page.route('**/api/magic', () => {})
   await page.goto('/?qa=essay')
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByLabel('Generation provider').first().selectOption('live')
+  await page
+    .getByRole('group', { name: 'Generation provider' })
+    .getByRole('button', { name: 'Your AI' })
+    .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   const loading = page.locator('.magic-loading.loading-weave')

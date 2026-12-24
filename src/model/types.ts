@@ -41,6 +41,8 @@ export interface Style {
   customStyles?: Partial<Record<CustomStyleCategory, CustomStyle>>
   linkStyle: 'underline' | 'quiet' | 'highlight'
   loading: 'contour' | 'weave' | 'script'
+  /** Absent in stories saved before titles could be set; they stay plain. */
+  title?: 'plain' | 'large' | 'italic' | 'heavy'
 }
 
 export type MagicMode = 'image' | 'graphics' | 'data'

@@ -93,14 +93,7 @@ export default function StyleChat({
   return (
     <section className="style-chat" aria-label="Custom style conversation">
       <StyleStudy style={d} category={category} />
-      <div>
-        <h3 className="style-custom-name">{custom?.name || 'What do you have in mind?'}</h3>
-        <p className="control-help">
-          {category === 'graphics' || category === 'data'
-            ? 'Design a look for your next generation. Existing artifacts stay as they are.'
-            : 'Describe the atmosphere, and your page takes it on.'}
-        </p>
-      </div>
+      {custom && <h3 className="style-custom-name">{custom.name}</h3>}
       {custom && (
         <div className="style-reply" role="status">
           <Markdown>{custom.history.filter((m) => !m.me).slice(-1)[0]?.text || ''}</Markdown>

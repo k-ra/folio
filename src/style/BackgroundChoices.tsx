@@ -3,6 +3,8 @@ import type { WriteCtl } from '../write/ctl'
 import ChoiceGrid from './ChoiceGrid'
 import { PRESETS } from './presets'
 import { GRADIENT_DEFAULTS, GRADIENTS, gradientCss } from './backgrounds'
+import { Segmented } from '../data/DataPanel'
+import { Row, Slider } from './Fields'
 import './backgrounds.css'
 
 export default function BackgroundChoices({ ctl }: { ctl: WriteCtl }) {
@@ -13,37 +15,32 @@ export default function BackgroundChoices({ ctl }: { ctl: WriteCtl }) {
   return (
     <>
       <div className="control-field">
-        <div className="eyebrow">Palette</div>
         <div className="palette-presets">
           {PRESETS.map((p) => (
             <button
               key={p.id}
               aria-label={`${p.name} colors`}
+              title={p.name}
               aria-pressed={d.bg === p.style.bg && d.ink === p.style.ink}
               onClick={() => choose({ bg: p.style.bg, ink: p.style.ink })}
               style={{ background: p.style.bg, color: p.style.ink }}
-            >
-              <span aria-hidden="true">◐</span>
-              {p.name}
-            </button>
+            />
           ))}
         </div>
       </div>
-      <details className="style-fine-tuning">
-        <summary>Adjust colors</summary>
+      <div className="color-pair">
         {(['bg', 'ink'] as const).map((key) => (
           <label className="color-field" key={key}>
-            <span>{key === 'bg' ? 'Paper color' : 'Ink color'}</span>
             <input
               type="color"
               aria-label={key === 'bg' ? 'Paper color' : 'Ink color'}
               value={d[key]}
               onChange={(e) => choose({ [key]: e.currentTarget.value })}
             />
-            <span>{d[key]}</span>
+            <span>{key === 'bg' ? 'Paper' : 'Ink'}</span>
           </label>
         ))}
-      </details>
+      </div>
       <ChoiceGrid
         label="Background styles"
         choices={[
@@ -125,17 +122,15 @@ export default function BackgroundChoices({ ctl }: { ctl: WriteCtl }) {
               </label>
             ))}
           </div>
-          <label className="background-field">
-            <span className="eyebrow">Direction · {d.backgroundAngle ?? 180}°</span>
-            <input
-              aria-label="Gradient angle"
-              type="range"
-              min="0"
-              max="360"
-              value={d.backgroundAngle ?? 180}
-              onChange={(e) => ctl.setDraft({ backgroundAngle: Number(e.currentTarget.value) })}
-            />
-          </label>
+          <Slider
+            name="Angle"
+            label="Gradient angle"
+            min={0}
+            max={360}
+            value={d.backgroundAngle ?? 180}
+            show={`${d.backgroundAngle ?? 180}°`}
+            change={(backgroundAngle) => ctl.setDraft({ backgroundAngle })}
+          />
           <label className="background-motion">
             <input
               type="checkbox"
@@ -146,19 +141,21 @@ export default function BackgroundChoices({ ctl }: { ctl: WriteCtl }) {
           </label>
         </div>
       )}
-      <div className="control-field">
-        <div className="eyebrow">Paper</div>
-        <div className="control-options">
-          <button aria-pressed={d.paper === 'full'} onClick={() => ctl.setDraft({ paper: 'full' })}>
-            Full page
-          </button>
-          <button aria-pressed={d.paper === 'card'} onClick={() => ctl.setDraft({ paper: 'card' })}>
-            Floating sheet
-          </button>
-        </div>
+      <div className="style-rows">
+        <Row name="Page">
+          <Segmented
+            label="Page"
+            value={d.paper}
+            options={[
+              { id: 'full', name: 'Full page' },
+              { id: 'card', name: 'Floating sheet' },
+            ]}
+            choose={(paper) => ctl.setDraft({ paper })}
+          />
+        </Row>
       </div>
       <label className="attach-button">
-        + Background image
+        + Your own image
         <input
           type="file"
           accept="image/*"

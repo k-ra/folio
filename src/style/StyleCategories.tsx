@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
 import { FONTS, FONT_NAMES } from '../model/constants'
-import type { FontName, Style } from '../model/types'
+import type { FontName } from '../model/types'
 import type { WriteCtl } from '../write/ctl'
 import AutoTextarea from '../ui/AutoTextarea'
+import { TITLES } from '../model/title'
+import { Segmented } from '../data/DataPanel'
+import { Pick, Row, Slider } from './Fields'
 import { GRAPHIC_STYLES } from './presets'
 import ChoiceGrid from './ChoiceGrid'
 import ImageChoices from './ImageChoices'
@@ -15,19 +18,7 @@ export type Category = 'type' | 'image' | 'graphics' | 'data' | 'page'
 
 export default function StyleCategories({ category, ctl }: { category: Category; ctl: WriteCtl }) {
   const d = ctl.draft || ctl.S
-  const option = <K extends keyof Style>(key: K, values: { value: Style[K]; label: string }[]) => (
-    <div className="control-options">
-      {values.map((v) => (
-        <button
-          key={String(v.value)}
-          aria-pressed={d[key] === v.value}
-          onClick={() => ctl.setDraft({ [key]: v.value })}
-        >
-          {v.label}
-        </button>
-      ))}
-    </div>
-  )
+  const fonts = FONT_NAMES.map((f) => <option key={f}>{f}</option>)
   return (
     <>
       {category === 'type' && (
@@ -53,102 +44,97 @@ export default function StyleCategories({ category, ctl }: { category: Category;
               ),
             }))}
           />
-          <Field name="Body font">
-            <select
-              aria-label="Body font"
-              value={d.bodyFont}
-              onChange={(e) => ctl.setDraft({ bodyFont: e.currentTarget.value as FontName })}
-            >
-              {FONT_NAMES.map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
-          </Field>
-          <Field name="Heading font">
-            <select
-              aria-label="Heading font"
-              value={d.headerFont}
-              onChange={(e) => ctl.setDraft({ headerFont: e.currentTarget.value as FontName })}
-            >
-              {FONT_NAMES.map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
-          </Field>
-          <Field name={`Type size · ${d.size}px`}>
-            <input
-              aria-label="Type size"
-              type="range"
-              min="12"
-              max="24"
+          <div className="style-rows">
+            <Row name="Title">
+              <Segmented
+                label="Title"
+                value={d.title || 'plain'}
+                options={[...TITLES]}
+                choose={(title) => ctl.setDraft({ title: title === 'plain' ? undefined : title })}
+              />
+            </Row>
+            <Row name="Headings">
+              <Pick
+                label="Heading font"
+                value={d.headerFont}
+                change={(font) => ctl.setDraft({ headerFont: font as FontName })}
+              >
+                {fonts}
+              </Pick>
+            </Row>
+            <Row name="Words">
+              <Pick
+                label="Body font"
+                value={d.bodyFont}
+                change={(font) => ctl.setDraft({ bodyFont: font as FontName })}
+              >
+                {fonts}
+              </Pick>
+            </Row>
+            <Slider
+              name="Size"
+              label="Type size"
+              min={12}
+              max={24}
               value={d.size}
-              onChange={(e) => ctl.setDraft({ size: Number(e.currentTarget.value) })}
+              change={(size) => ctl.setDraft({ size })}
             />
-          </Field>
-          <Field name={`Paragraph space · ${d.gap}px`}>
-            <input
-              aria-label="Paragraph space"
-              type="range"
-              min="12"
-              max="64"
-              step="4"
+            <Slider
+              name="Space"
+              label="Paragraph space"
+              min={12}
+              max={64}
+              step={4}
               value={d.gap}
-              onChange={(e) => ctl.setDraft({ gap: Number(e.currentTarget.value) })}
+              change={(gap) => ctl.setDraft({ gap })}
             />
-          </Field>
-          <Field name="Links">
-            {option('linkStyle', [
-              { value: 'underline', label: 'Underline' },
-              { value: 'quiet', label: 'Quiet' },
-              { value: 'highlight', label: 'Highlight' },
-            ])}
-          </Field>
+            <Row name="Links">
+              <Segmented
+                label="Links"
+                value={d.linkStyle}
+                options={[
+                  { id: 'underline', name: 'Underline' },
+                  { id: 'quiet', name: 'Quiet' },
+                  { id: 'highlight', name: 'Highlight' },
+                ]}
+                choose={(linkStyle) => ctl.setDraft({ linkStyle })}
+              />
+            </Row>
+          </div>
         </>
       )}
       {category === 'image' && (
         <>
           <ImageChoices style={d} change={ctl.setDraft} />
-          <div className="control-options">
-            <button
-              aria-pressed={d.imageBackground === 'transparent'}
-              onClick={() =>
-                ctl.setDraft({
-                  imageBackground: d.imageBackground === 'transparent' ? 'opaque' : 'transparent',
-                })
-              }
-            >
-              Remove background
-            </button>
+          <div className="style-rows">
+            <Row name="Behind">
+              <Segmented
+                label="Image background"
+                value={d.imageBackground === 'transparent' ? 'transparent' : 'opaque'}
+                options={[
+                  { id: 'opaque', name: 'Keep' },
+                  { id: 'transparent', name: 'Cut out' },
+                ]}
+                choose={(imageBackground) => ctl.setDraft({ imageBackground })}
+              />
+            </Row>
+            {ctl.magic.imagesConnected && (
+              <Row name="Model">
+                <Pick
+                  label="Image model"
+                  value={d.imageModel || 'default'}
+                  change={(model) => ctl.setDraft({ imageModel: model as ImageModel })}
+                >
+                  {IMAGE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </Pick>
+              </Row>
+            )}
           </div>
-          <p className="control-help">
-            {d.imageBackground === 'transparent'
-              ? 'New images will be generated with a transparent background.'
-              : 'Keep the scene, or isolate the subject on transparency.'}
-          </p>
-          <p className="control-help">
-            References guide new images when you generate. No words unless you ask for them or need diagram
-            labels.
-          </p>
-          <Field name="Generation model">
-            <select
-              aria-label="Image model"
-              value={d.imageModel || 'default'}
-              onChange={(e) => ctl.setDraft({ imageModel: e.currentTarget.value as ImageModel })}
-            >
-              {IMAGE_MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-            <small className="model-help">
-              {ctl.magic.connected
-                ? 'Used for connected image generation.'
-                : 'Saved for connected generation. The server is not connected yet.'}{' '}
-              Local previews do not use a model.
-            </small>
-          </Field>
-          <Field name="Your own direction">
+          <Field name="In your words">
             <AutoTextarea
               aria-label="Image direction"
               placeholder="Fine ink, plenty of white space…"
@@ -165,7 +151,6 @@ export default function StyleCategories({ category, ctl }: { category: Category;
             choices={GRAPHIC_STYLES.map((p) => ({
               id: p.name,
               label: p.name,
-              detail: p.detail,
               selected: d.graphicDirection === p.direction,
               choose: () =>
                 ctl.setDraft({
@@ -176,33 +161,30 @@ export default function StyleCategories({ category, ctl }: { category: Category;
               sample: <GraphicStudy name={p.name} stroke={p.stroke} />,
             }))}
           />
-          <details className="style-fine-tuning">
-            <summary>Fine tuning</summary>
-            <Field name={`Stroke · ${d.strokeWidth}px`}>
-              <input
-                aria-label="Stroke width"
-                type="range"
-                min=".5"
-                max="4"
-                step=".25"
-                value={d.strokeWidth}
-                onChange={(e) => ctl.setDraft({ strokeWidth: Number(e.currentTarget.value) })}
-              />
-            </Field>
-            <Field name="Your own direction">
-              <AutoTextarea
-                aria-label="Graphics direction"
-                placeholder="A spare diagram. Labels that explain just enough."
-                value={d.graphicDirection}
-                onChange={(e) =>
-                  ctl.setDraft({
-                    graphicDirection: e.currentTarget.value,
-                    customStyles: { ...d.customStyles, graphics: undefined },
-                  })
-                }
-              />
-            </Field>
-          </details>
+          <div className="style-rows">
+            <Slider
+              name="Line"
+              label="Stroke width"
+              min={0.5}
+              max={4}
+              step={0.25}
+              value={d.strokeWidth}
+              change={(strokeWidth) => ctl.setDraft({ strokeWidth })}
+            />
+          </div>
+          <Field name="In your words">
+            <AutoTextarea
+              aria-label="Graphics direction"
+              placeholder="A spare diagram. Labels that explain just enough."
+              value={d.graphicDirection}
+              onChange={(e) =>
+                ctl.setDraft({
+                  graphicDirection: e.currentTarget.value,
+                  customStyles: { ...d.customStyles, graphics: undefined },
+                })
+              }
+            />
+          </Field>
         </>
       )}
       {category === 'data' && (
@@ -241,24 +223,17 @@ export default function StyleCategories({ category, ctl }: { category: Category;
               ),
             }))}
           />
-          <p className="control-help">
-            Simple starting points. A custom direction can go beyond these forms: radial fields, networks,
-            maps, timelines.
-          </p>
-          <details className="style-fine-tuning">
-            <summary>Fine tuning</summary>
-            <Field name={`Stroke · ${d.strokeWidth}px`}>
-              <input
-                aria-label="Data stroke width"
-                type="range"
-                min=".5"
-                max="4"
-                step=".25"
-                value={d.strokeWidth}
-                onChange={(e) => ctl.setDraft({ strokeWidth: Number(e.currentTarget.value) })}
-              />
-            </Field>
-          </details>
+          <div className="style-rows">
+            <Slider
+              name="Line"
+              label="Data stroke width"
+              min={0.5}
+              max={4}
+              step={0.25}
+              value={d.strokeWidth}
+              change={(strokeWidth) => ctl.setDraft({ strokeWidth })}
+            />
+          </div>
         </>
       )}
       {category === 'page' && <BackgroundChoices ctl={ctl} />}

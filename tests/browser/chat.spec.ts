@@ -46,8 +46,9 @@ for (const width of [1440, 390]) {
     await block.getByLabel('Artifact settings', { exact: true }).click()
     await block.getByRole('button', { name: 'Undo edit', exact: true }).click()
     await expect(block.getByRole('img', { name: '2024: 384', exact: true })).toBeVisible()
-    await block.getByText('Sources & generation', { exact: true }).click()
-    await expect(block.getByLabel('Generation provider')).toHaveValue('live')
+    await expect(
+      block.getByRole('group', { name: 'Generation provider' }).getByRole('button', { name: 'Your AI' }),
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 }
 
@@ -90,8 +91,13 @@ test('a deliberate Design sample choice never calls live generation', async ({ p
   await page.goto('/?qa=essay')
   const block = page.getByTestId('magic-whales-rhythm')
   await block.getByLabel('Prompt settings', { exact: true }).click()
-  await expect(block.getByLabel('Generation provider')).toHaveValue('live')
-  await block.getByLabel('Generation provider').selectOption('preview')
+  await expect(
+    block.getByRole('group', { name: 'Generation provider' }).getByRole('button', { name: 'Your AI' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await block
+    .getByRole('group', { name: 'Generation provider' })
+    .getByRole('button', { name: 'Sample' })
+    .click()
   await block.getByRole('button', { name: 'Create', exact: true }).click()
   await expect(block.locator('.artifact-frame')).toBeVisible()
   expect(calls).toBe(0)

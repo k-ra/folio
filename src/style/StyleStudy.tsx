@@ -54,19 +54,11 @@ export default function StyleStudy({ style, category }: { style: Style; category
             className="style-page-study-copy"
             style={style.paper === 'card' ? { background: style.bg } : undefined}
           >
-            <span className="eyebrow">A SMALL STUDY</span>
             <p style={{ fontFamily: FONTS[style.headerFont] }}>Room for a thought.</p>
-            <small>Light, space, and a little possibility.</small>
           </div>
         </div>
       )}
-      <figcaption>
-        {category === 'data'
-          ? 'Preview · fictional sample data'
-          : visual
-            ? 'Preview · style study'
-            : 'Preview · your page'}
-      </figcaption>
+      {category === 'data' && <figcaption>Made-up numbers</figcaption>}
     </figure>
   )
 }

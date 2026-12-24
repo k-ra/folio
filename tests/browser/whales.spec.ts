@@ -49,7 +49,6 @@ test('real whale CSV is attached, attributed, downloadable, and editable without
   await expect(page.locator('.story-sources')).not.toHaveAttribute('open')
   await chart.getByRole('button', { name: 'Open in chat', exact: true }).click()
   await chart.getByLabel('Artifact settings', { exact: true }).click()
-  await page.getByText('Sources & generation', { exact: true }).click()
   await expect(
     page.getByRole('button', { name: 'Remove right-whale-abundance.csv', exact: true }),
   ).toBeVisible()

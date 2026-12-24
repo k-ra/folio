@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 export interface Choice {
   id: string
   label: string
-  detail?: string
   sample: ReactNode
   selected: boolean
   choose: () => void
@@ -40,7 +39,6 @@ export default function ChoiceGrid({
             {choice.label}
             <span aria-hidden="true">{choice.selected ? '●' : ''}</span>
           </span>
-          {choice.detail && <small>{choice.detail}</small>}
         </button>
       ))}
     </div>

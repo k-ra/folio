@@ -35,6 +35,8 @@ import { focusLabel } from './focus'
 import { chatTarget, isChatPanel } from './chatTarget'
 import History from './History'
 import Panel from './Panel'
+import { titleLook } from '../model/title'
+import Ground from '../ui/Ground'
 import { useMagic } from '../magic/useMagic'
 import { newMagicBlock } from '../magic/state'
 import { migrateStory } from '../model/migrate'
@@ -870,14 +872,18 @@ export default function Write({
           display: 'flex',
           background: bdOn ? 'transparent' : 'var(--paper)',
           color: V.ink,
-          transition: '--paper .5s, --ink .5s, color .5s',
+          transition: '--paper .5s, --ink .5s, --page-paper .5s, --page-ink .5s, color .5s',
           position: 'relative',
           '--paper': V.bg,
           '--ink': V.ink,
+          '--page-paper': V.bg,
+          '--page-ink': V.ink,
+          '--words': FONTS[V.bodyFont],
         } as CSSProperties
       }
     >
       <Backdrop view={V} base={V} />
+      <Ground />
 
       <div
         className="panel-slot"
@@ -996,12 +1002,8 @@ export default function Write({
                 rich={{ marks: story.formatting?.title, onChange: setTitle }}
                 onFocus={clearFocus}
                 onKeyDown={titleKey}
-                style={{
-                  fontFamily: FONTS[V.headerFont],
-                  fontSize: 32,
-                  lineHeight: 1.15,
-                  letterSpacing: '-.4px',
-                }}
+                key={V.title || 'plain'}
+                style={titleLook(V)}
               />
             </div>
 
@@ -1052,7 +1054,6 @@ export default function Write({
         </EssaySelection>
         <History
           story={story}
-          V={V}
           open={historyOpen}
           toggle={() => setHistoryOpen((v) => !v)}
           restore={restoreVersion}

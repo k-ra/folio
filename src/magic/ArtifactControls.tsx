@@ -4,41 +4,71 @@ import type { WriteCtl } from '../write/ctl'
 import { readAttachment } from './data'
 import { marginInstruction } from './state'
 import { generationMode } from './provider'
+import { Segmented } from '../data/DataPanel'
+import Menu, { MenuRow, MenuWords } from '../ui/Menu'
 
-export function LayoutSelect({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
+const WIDTHS = [
+  { id: 'column', name: 'Column' },
+  { id: 'full-bleed', name: 'Full bleed' },
+] as const
+
+export function WidthChoice({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
   return (
-    <div className="artifact-layout" role="group" aria-label="Artifact width">
-      {(['column', 'full-bleed'] as const).map((layout) => (
-        <button
-          key={layout}
-          aria-pressed={(b.layout || 'column') === layout && !b.size?.width}
-          onClick={() => ctl.magic.setLayout(b.id, layout)}
-        >
-          {layout === 'column' ? 'Column' : 'Full bleed'}
-        </button>
-      ))}
-      {b.size && <button onClick={() => ctl.magic.setSize(b.id)}>Automatic size</button>}
-    </div>
+    <>
+      <div className="width-choices" role="group" aria-label="Artifact width">
+        {WIDTHS.map(({ id, name }) => (
+          <button
+            key={id}
+            type="button"
+            className="width-choice"
+            aria-pressed={(b.layout || 'column') === id && !b.size?.width}
+            onClick={() => ctl.magic.setLayout(b.id, id)}
+          >
+            <svg viewBox="0 0 96 58" fill="currentColor" aria-hidden="true">
+              <path
+                d="M28 9.5h40M28 14.5h28M28 44.5h40M28 49.5h34"
+                stroke="currentColor"
+                strokeOpacity=".3"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <rect
+                className="visual"
+                x={id === 'column' ? 27 : 0}
+                y="20"
+                width={id === 'column' ? 42 : 96}
+                height="19"
+                rx={id === 'column' ? 1.5 : 0}
+              />
+            </svg>
+            {name}
+          </button>
+        ))}
+      </div>
+      {b.size && (
+        <MenuRow icon="fit" onClick={() => ctl.magic.setSize(b.id)}>
+          Automatic size
+        </MenuRow>
+      )}
+    </>
   )
 }
 
-export function GenerationSelect({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
+/** Who draws. With no AI connected there is nothing to choose, so nothing is asked. */
+export function DrawnBy({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
   const available = b.mode === 'image' ? ctl.magic.imagesConnected : ctl.magic.connected
+  const mode = generationMode(b.provider, ctl.magic.connected)
+  if (!available && mode === 'preview') return null
   return (
-    <select
-      className="generation-select"
-      aria-label="Generation provider"
-      disabled={b.status === 'rendering'}
-      value={generationMode(b.provider, ctl.magic.connected) === 'connected' ? 'live' : 'preview'}
-      onChange={(e) =>
-        ctl.magic.setProvider(b.id, e.currentTarget.value === 'live' ? 'connected' : 'preview')
-      }
-    >
-      <option value="preview">Design sample</option>
-      <option value="live" disabled={!available}>
-        Connected generation{!available ? ' · not connected' : ''}
-      </option>
-    </select>
+    <Segmented
+      label="Generation provider"
+      value={mode}
+      options={[
+        { id: 'connected', name: 'Your AI', disabled: !available },
+        { id: 'preview', name: 'Sample' },
+      ]}
+      choose={(provider) => ctl.magic.setProvider(b.id, provider)}
+    />
   )
 }
 
@@ -87,85 +117,117 @@ export function Attachments({ b, ctl, children }: { b: MagicBlock; ctl: WriteCtl
   )
 }
 
-/** One dot for every version, beside the visual they change. */
-export function Versions({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
-  const working = b.status === 'rendering'
-  const go = (to: number) => ctl.magic.restore(b.id, to)
+/** One dot for every version, beside what they change. */
+export function VersionDots({
+  versions,
+  at,
+  disabled,
+  go,
+  back = 'Undo edit',
+  forward = 'Redo',
+}: {
+  versions: { id?: string; instruction?: string }[]
+  at: number
+  disabled: boolean
+  go: (to: number) => void
+  back?: string
+  forward?: string
+}) {
   return (
-    <div className={`artifact-version${b.revisions.length < 2 ? ' is-single' : ''}`}>
-      <button aria-label="Undo edit" disabled={b.revision < 1 || working} onClick={() => go(b.revision - 1)}>
+    <div className={`artifact-version${versions.length < 2 ? ' is-single' : ''}`}>
+      <button aria-label={back} disabled={at < 1 || disabled} onClick={() => go(at - 1)}>
         ‹
       </button>
       <span className="version-dots" aria-hidden="true">
-        {b.revisions.map((r, i) => (
+        {versions.map((r, i) => (
           <button
-            key={r.id}
+            key={r.id || i}
             tabIndex={-1}
             title={r.instruction || `Version ${i + 1}`}
-            className={i === b.revision ? 'is-current' : undefined}
-            disabled={working || i === b.revision}
+            className={i === at ? 'is-current' : undefined}
+            disabled={disabled || i === at}
             onClick={() => go(i)}
           />
         ))}
       </span>
       <button
-        aria-label="Redo"
-        disabled={b.revision >= b.revisions.length - 1 || working}
-        onClick={() => go(b.revision + 1)}
+        aria-label={forward}
+        disabled={at >= versions.length - 1 || disabled}
+        onClick={() => go(at + 1)}
       >
         ›
       </button>
       <span className="ai-accessible-help">
-        VERSION {b.revision + 1} / {b.revisions.length}
+        VERSION {at + 1} / {versions.length}
       </span>
     </div>
   )
 }
 
-export default function ArtifactControls({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
-  const working = b.status === 'rendering'
+export function Versions({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
   return (
-    <div className="artifact-details">
-      <LayoutSelect b={b} ctl={ctl} />
-      {b.revisions[b.revision]?.output.kind === 'chart' &&
-        b.attachments.some((a) => a.kind === 'data') &&
-        ctl.panel?.kind !== 'data' && (
-          <button
-            onClick={() => {
-              ctl.selectBlock(b.id)
-              ctl.togglePanel('data')
-            }}
-          >
-            Change columns or shape
-          </button>
-        )}
-      {b.mode === 'image' && (
-        <button
-          disabled={working || !ctl.magic.imagesConnected}
-          title="Generate a transparent version; the original stays in Versions"
-          onClick={() => void ctl.magic.removeBackground(b.id)}
-        >
-          Remove background
-        </button>
+    <VersionDots
+      versions={b.revisions}
+      at={b.revision}
+      disabled={b.status === 'rendering'}
+      go={(to) => ctl.magic.restore(b.id, to)}
+    />
+  )
+}
+
+export default function ArtifactMenu({ b, ctl }: { b: MagicBlock; ctl: WriteCtl }) {
+  const working = b.status === 'rendering'
+  const drawn =
+    b.revisions[b.revision]?.output.kind === 'chart' && b.attachments.some((a) => a.kind === 'data')
+  const note = ctl.story.notes[b.id]
+  return (
+    <Menu label="Artifact settings" className="artifact-settings">
+      {(close) => (
+        <>
+          <WidthChoice b={b} ctl={ctl} />
+          {drawn && ctl.panel?.kind !== 'data' && (
+            <MenuRow
+              icon="data"
+              onClick={() => {
+                close()
+                ctl.selectBlock(b.id)
+                ctl.togglePanel('data')
+              }}
+            >
+              Change the data
+            </MenuRow>
+          )}
+          {b.mode === 'image' && (ctl.magic.imagesConnected || working) && (
+            <MenuRow
+              icon="cutout"
+              disabled={working}
+              title="Makes a transparent version. The one you have stays."
+              onClick={() => {
+                close()
+                void ctl.magic.removeBackground(b.id)
+              }}
+            >
+              Remove background
+            </MenuRow>
+          )}
+          {b.prompt.trim() && (
+            <MenuRow
+              icon="again"
+              disabled={working || !marginInstruction(b).trim()}
+              onClick={() => {
+                close()
+                void ctl.magic.generate(b.id)
+              }}
+            >
+              Draw again
+            </MenuRow>
+          )}
+          {b.prompt.trim() && <MenuWords icon="words" name="First prompt" words={b.prompt} />}
+          {note && <MenuWords icon="note" name="First note" words={note} />}
+          <DrawnBy b={b} ctl={ctl} />
+          <Attachments b={b} ctl={ctl} />
+        </>
       )}
-      <details>
-        <summary>Sources & generation</summary>
-        <Attachments b={b} ctl={ctl} />
-        <GenerationSelect b={b} ctl={ctl} />
-        <button
-          disabled={working || !marginInstruction(b).trim()}
-          onClick={() => void ctl.magic.generate(b.id)}
-          style={{ display: 'block', marginTop: 8 }}
-        >
-          Regenerate
-        </button>
-      </details>
-      {ctl.story.notes[b.id] && (
-        <details>
-          <summary>Original note</summary>
-          <p>{ctl.story.notes[b.id]}</p>
-        </details>
-      )}
-    </div>
+    </Menu>
   )
 }

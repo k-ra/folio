@@ -1,0 +1,149 @@
+.menu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 4;
+}
+.menu-dots {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  opacity: 0.55;
+  transition:
+    opacity 0.25s,
+    background 0.25s;
+}
+/* The dots stay small; what a finger can press does not. */
+.menu-dots::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.menu-dots:hover,
+.menu-dots[aria-expanded='true'] {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.menu-dots:focus-visible {
+  outline-offset: 2px;
+  opacity: 1;
+}
+/* One step nearer than the page, on light paper and dark. */
+.menu-sheet {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: 224px;
+  max-width: calc(100vw - 72px);
+  max-height: min(60vh, 420px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 14px;
+  font:
+    13px/1.4 'Instrument Sans',
+    sans-serif;
+  letter-spacing: 0;
+  background: color-mix(in srgb, var(--paper, #fdfbf6) 94%, white);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.07),
+    0 14px 36px -10px rgb(0 0 0 / 0.24);
+  transform-origin: calc(100% - 14px) 0;
+  animation: open-up 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-align: left;
+  opacity: 0.85;
+  transition: background 0.2s;
+}
+.menu-row svg {
+  flex: none;
+  opacity: 0.7;
+}
+.menu-row:hover:enabled,
+.menu-row[aria-expanded='true'] {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.menu-row:disabled {
+  opacity: 0.3;
+}
+.menu-row:focus-visible,
+.width-choice:focus-visible {
+  outline-offset: -2px;
+}
+.menu-words {
+  margin: 0;
+  padding: 6px 10px 10px 36px;
+  font-size: 12px;
+  line-height: 1.55;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+  animation: settle-in 0.4s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+/* Two little pages: words, and the visual among them. */
+.width-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.width-choices + .menu-row {
+  margin-top: 6px;
+}
+.width-choice {
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  padding-bottom: 3px;
+  border-radius: 8px;
+  font-size: 12px;
+  opacity: 0.6;
+  transition: opacity 0.25s;
+}
+.width-choice svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  transition: background 0.25s;
+}
+.width-choice .visual {
+  fill-opacity: 0.28;
+  transition: fill-opacity 0.25s;
+}
+.width-choice:hover,
+.width-choice[aria-pressed='true'] {
+  opacity: 1;
+}
+.width-choice:hover svg {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.width-choice[aria-pressed='true'] svg {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.width-choice[aria-pressed='true'] .visual {
+  fill-opacity: 0.85;
+}
+.menu-sheet .segmented {
+  margin: 8px 0 0;
+}
+.menu-sheet .magic-attachments {
+  padding: 8px 0 6px;
+}
+@media (hover: none) {
+  .menu-row {
+    min-height: 40px;
+  }
+}

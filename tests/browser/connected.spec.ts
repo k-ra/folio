@@ -23,7 +23,10 @@ test('connected generation carries prior output and instructions; failure and re
   })
   await page.goto('/?qa=essay')
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByLabel('Generation provider').first().selectOption('live')
+  await page
+    .getByRole('group', { name: 'Generation provider' })
+    .getByRole('button', { name: 'Your AI' })
+    .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
   await page.getByRole('button', { name: 'Create', exact: false }).click()
   const artifact = page.getByTestId('magic-whales-rhythm')
@@ -78,7 +81,10 @@ test('interactive artifacts cannot reach the parent or make network requests', a
   )
   await page.goto('/?qa=essay')
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByLabel('Generation provider').first().selectOption('live')
+  await page
+    .getByRole('group', { name: 'Generation provider' })
+    .getByRole('button', { name: 'Your AI' })
+    .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
   await page.getByRole('button', { name: 'Create', exact: false }).click()
   await expect(page.frameLocator('.artifact-frame').locator('#result')).toHaveText(

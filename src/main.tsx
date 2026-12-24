@@ -4,7 +4,7 @@ import App from './App'
 import Playground from './magic/Playground'
 import { MOCK_ESSAY_ID } from './model/samples/mockEssay'
 import './styles.css'
-import '@fontsource/instrument-sans/latin-400.css'
+import './fonts.css'
 import './magic/magic.css'
 import './style/controls.css'
 

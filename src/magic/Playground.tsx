@@ -22,7 +22,9 @@ function initialPaper(): Style {
 /** An isolated, disposable review surface. Never reads or writes the user's stories. */
 export default function Playground() {
   const connection = useConnection()
-  useEffect(() => { bindApiKeyOwner(null) }, [])
+  useEffect(() => {
+    bindApiKeyOwner(null)
+  }, [])
   const [story, setStory] = useState(() => mockEssay(initialPaper()))
   const [run, setRun] = useState(0)
   const paper =

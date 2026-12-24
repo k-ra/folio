@@ -19,7 +19,6 @@ for (const width of [1440, 390]) {
       if (name === 'Background') {
         await expect(panel.getByRole('button', { name: 'Folio colors', exact: true })).toBeVisible()
         await expect(panel.getByRole('button', { name: 'Gradient', exact: true })).toBeVisible()
-        await panel.getByText('Adjust colors', { exact: true }).click()
         await expect(panel.getByLabel('Paper color', { exact: true })).toBeVisible()
         await expect(panel.getByLabel('Ink color', { exact: true })).toBeVisible()
         expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -105,7 +104,10 @@ test('image model and style persist; navigation makes no generation calls, and C
   await page.getByRole('button', { name: '✳ magic', exact: true }).click()
   await page.getByRole('button', { name: 'Image', exact: true }).click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
-  await page.getByLabel('Generation provider').selectOption('live')
+  await page
+    .getByRole('group', { name: 'Generation provider' })
+    .getByRole('button', { name: 'Your AI' })
+    .click()
   await page.getByLabel('Prompt settings', { exact: true }).click()
   await page.getByLabel('Magic prompt', { exact: true }).fill('An image study')
   expect(requests).toHaveLength(0)

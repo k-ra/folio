@@ -42,6 +42,7 @@ const style = z.object({
   backgroundMotion: z.boolean().optional(),
   backgroundCode: text.optional(),
   backgroundPrompt: text.optional(),
+  title: z.enum(['plain', 'large', 'italic', 'heavy']).optional(),
   dataDirection: text.optional(),
   imageBackground: z.enum(['opaque', 'transparent']).optional(),
   customStyles: z

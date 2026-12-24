@@ -12,8 +12,26 @@ import caslon from '@fontsource/libre-caslon-text/files/libre-caslon-text-latin-
 import news from '@fontsource/newsreader/files/newsreader-latin-400-normal.woff2?inline'
 import archivo from '@fontsource/archivo/files/archivo-latin-400-normal.woff2?inline'
 import mono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?inline'
+import sansItalic from '@fontsource/instrument-sans/files/instrument-sans-latin-400-italic.woff2?inline'
+import sansHeavy from '@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2?inline'
+import caslonItalic from '@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-italic.woff2?inline'
+import caslonHeavy from '@fontsource/libre-caslon-text/files/libre-caslon-text-latin-700-normal.woff2?inline'
+import newsItalic from '@fontsource/newsreader/files/newsreader-latin-400-italic.woff2?inline'
+import newsHeavy from '@fontsource/newsreader/files/newsreader-latin-700-normal.woff2?inline'
+import archivoItalic from '@fontsource/archivo/files/archivo-latin-400-italic.woff2?inline'
+import archivoHeavy from '@fontsource/archivo/files/archivo-latin-700-normal.woff2?inline'
+import monoItalic from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-italic.woff2?inline'
+import monoHeavy from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2?inline'
 
 const fonts = [sans, caslon, news, archivo, mono]
+const italics = [sansItalic, caslonItalic, newsItalic, archivoItalic, monoItalic]
+const heavies = [sansHeavy, caslonHeavy, newsHeavy, archivoHeavy, monoHeavy]
+/** Only the face this title is set in, so a page without one stays small. */
+const titleFace = ({ title, headerFont }: Style) => {
+  if (title !== 'italic' && title !== 'heavy') return ''
+  const file = (title === 'italic' ? italics : heavies)[FONT_NAMES.indexOf(headerFont)]
+  return `@font-face{font-family:'${headerFont}';src:url('${file}') format('woff2');${title === 'italic' ? 'font-style:italic;font-weight:400' : 'font-weight:700'}}`
+}
 const visualStyle = (s: Style): Style => {
   const {
     bodyFont,
@@ -29,6 +47,7 @@ const visualStyle = (s: Style): Style => {
     chartStyle,
     imageStyle,
     linkStyle,
+    title,
     backgroundFrom,
     backgroundVia,
     backgroundTo,
@@ -51,6 +70,7 @@ const visualStyle = (s: Style): Style => {
     chartStyle,
     imageStyle,
     linkStyle,
+    ...(title ? { title } : {}),
     backgroundFrom,
     backgroundVia,
     backgroundTo,
@@ -94,7 +114,7 @@ export function publication(s: Story, notes = false): Publication {
     }),
   }
 }
-const css = `*{box-sizing:border-box}body{margin:0}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}figure{margin:0}img,svg{display:block;max-width:100%;height:auto}iframe{border:0;width:100%}.publication{position:relative;display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,560px) minmax(24px,1fr);row-gap:var(--gap);padding:110px 0 100px;line-height:1.75}.publication>*{grid-column:2;position:relative;min-width:0}.publication h1{font-size:32px;line-height:1.15;letter-spacing:-.4px;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.publication .bleed{grid-column:1/-1}.publication .sized{width:min(var(--made-width),100vw - 48px);margin-inline:calc((100% - min(var(--made-width),100vw - 48px))/2)}.publication .bleed figcaption{max-width:560px;margin-inline:auto}.publication.paper:before{content:'';position:absolute;top:85px;bottom:70px;width:min(608px,100%);left:50%;transform:translateX(-50%);background:var(--paper);box-shadow:0 20px 60px #0002}.publication-note{font-size:12px;opacity:.65;white-space:pre-wrap;margin-top:16px}.publication figcaption,.publication footer{font-size:11px;opacity:.65}.artifact-image{width:100%;object-fit:contain}.chart-heading{display:flex;justify-content:space-between;font-size:11px}.artifact-frame{display:block}.page-backdrop iframe{height:100%}.fancy-pause{font-size:11px}a{color:inherit}@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@media(min-width:1000px){.publication-note{position:absolute;left:calc(100% + 28px);top:0;width:160px;margin:0}.bleed .publication-note,.wide .publication-note{position:static;margin:16px auto;max-width:560px;width:auto}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}`
+const css = `*{box-sizing:border-box}body{margin:0}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}figure{margin:0}img,svg{display:block;max-width:100%;height:auto}iframe{border:0;width:100%}.publication{position:relative;display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,560px) minmax(24px,1fr);row-gap:var(--gap);padding:110px 0 100px;line-height:1.75}.publication>*{grid-column:2;position:relative;min-width:0}.publication h1{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.publication .bleed{grid-column:1/-1}.publication .sized{width:min(var(--made-width),100vw - 48px);margin-inline:calc((100% - min(var(--made-width),100vw - 48px))/2)}.publication .bleed figcaption{max-width:560px;margin-inline:auto}.publication.paper:before{content:'';position:absolute;top:85px;bottom:70px;width:min(608px,100%);left:50%;transform:translateX(-50%);background:var(--paper);box-shadow:0 20px 60px #0002}.publication-note{font-size:12px;opacity:.65;white-space:pre-wrap;margin-top:16px}.publication figcaption,.publication footer{font-size:11px;opacity:.65}.artifact-image{width:100%;object-fit:contain}.chart-heading{display:flex;justify-content:space-between;font-size:11px}.artifact-frame{display:block}.page-backdrop iframe{height:100%}.fancy-pause{font-size:11px}a{color:inherit}@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@media(min-width:1000px){.publication-note{position:absolute;left:calc(100% + 28px);top:0;width:160px;margin:0}.bleed .publication-note,.wide .publication-note{position:static;margin:16px auto;max-width:560px;width:auto}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}`
 export function externalDependencies(s: Story): string[] {
   const urls = new Set<string>()
   const inspect = (v: unknown): void => {
@@ -113,7 +133,7 @@ export function htmlDocument(p: Publication, dependencies: string[] = []): strin
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029')
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; font-src data:; frame-src 'self' data: about:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>${escape(p.title)}</title><style>${FONT_NAMES.map((name, i) => `@font-face{font-family:'${name}';src:url('${fonts[i]}') format('woff2');font-weight:400}`).join('')}${css}${artifactCss}${fancyCss}</style></head><body style="background:${escape(p.style.bg)}">${dependencies.length ? `<details><summary>External dependencies (not bundled; may be unavailable offline)</summary><pre>${escape(dependencies.join('\n'))}</pre></details>` : ''}<div id="folio-reader">${renderToString(createElement(PublishedStory, { story: p }))}</div><script type="application/json" id="folio-data">${json}</script><script>${reader.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; font-src data:; frame-src 'self' data: about:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>${escape(p.title)}</title><style>${FONT_NAMES.map((name, i) => `@font-face{font-family:'${name}';src:url('${fonts[i]}') format('woff2');font-weight:400}`).join('')}${titleFace(p.style)}${css}${artifactCss}${fancyCss}</style></head><body style="background:${escape(p.style.bg)}">${dependencies.length ? `<details><summary>External dependencies (not bundled; may be unavailable offline)</summary><pre>${escape(dependencies.join('\n'))}</pre></details>` : ''}<div id="folio-reader">${renderToString(createElement(PublishedStory, { story: p }))}</div><script type="application/json" id="folio-data">${json}</script><script>${reader.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
 }
 export function exportHtml(s: Story, notes = false) {
   return htmlDocument(publication(s, notes), externalDependencies(s))

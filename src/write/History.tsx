@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties } from 'react'
 import { MONO, SANS } from '../model/constants'
-import type { Story, Style } from '../model/types'
+import type { Story } from '../model/types'
 import { fmtWhen } from '../model/util'
 import InfoActions from '../portable/InfoActions'
 import { essayHistory } from '../model/history'
@@ -13,13 +13,12 @@ const mono: CSSProperties = {
 
 interface Props {
   story: Story
-  V: Style
   open: boolean
   toggle: () => void
   restore: (t: number) => void
 }
 
-export default function History({ story, V, open, toggle, restore }: Props) {
+export default function History({ story, open, toggle, restore }: Props) {
   const hist = essayHistory(story).reverse()
   const root = useRef<HTMLDivElement>(null)
   useDismiss(open, root, toggle)
@@ -56,8 +55,6 @@ export default function History({ story, V, open, toggle, restore }: Props) {
             boxSizing: 'border-box',
             maxHeight: '50vh',
             overflow: 'hidden',
-            background: V.bg,
-            color: V.ink,
             boxShadow: '0 24px 50px -24px rgba(0,0,0,.5)',
             padding: '16px 18px',
             display: 'flex',

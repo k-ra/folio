@@ -1,0 +1,77 @@
+/* Menus stand on their own ground, made from the page's own two colors, so any theme keeps the difference.
+   --page-paper and --page-ink are the story's; inside a menu --paper and --ink mean the menu's. */
+.panel-slot,
+.menu-sheet,
+.quiet-popover {
+  color: var(--ink);
+  background: var(--menu, var(--paper));
+  font-family: 'Instrument Sans', sans-serif;
+}
+[data-ground='shade'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+  --paper: color-mix(in oklab, var(--page-paper) 91%, var(--page-ink));
+  --menu: var(--paper);
+}
+[data-ground='gradient'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+  --paper: color-mix(in oklab, var(--page-paper) 95%, var(--page-ink));
+  --menu: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--page-paper) 98%, var(--page-ink)),
+    color-mix(in oklab, var(--page-paper) 95%, var(--page-ink)) 55%,
+    color-mix(in oklab, var(--page-paper) 85%, var(--page-ink))
+  );
+}
+[data-ground='ink'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+  --paper: color-mix(in oklab, var(--page-ink) 93%, var(--page-paper));
+  --ink: var(--page-paper);
+  --menu: var(--paper);
+}
+[data-ground='lifted'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+  --paper: color-mix(in srgb, var(--page-paper) 93%, white);
+  --menu: var(--paper);
+}
+@supports (color: oklch(from red l c h)) {
+  [data-ground='lifted'] :is(.panel-slot, .menu-sheet, .quiet-popover) {
+    --paper: oklch(from var(--page-paper) calc(l + 0.032) calc(c * 0.75) h);
+  }
+}
+/* A sheet lying on the page: the page shows around it. */
+[data-ground='lifted'] .panel-slot {
+  background: transparent;
+}
+[data-ground='lifted'] .panel-drawn {
+  box-sizing: border-box;
+  padding: 12px 18px 14px 12px;
+}
+[data-ground='lifted'] .conversation-layout {
+  gap: 10px;
+}
+[data-ground='lifted'] :is(.control-panel, .chat-panel) {
+  padding: 26px 22px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 8px 24px -10px rgb(0 0 0 / 0.22);
+}
+@media (max-width: 900px) {
+  [data-ground='lifted'] .panel-slot {
+    background: var(--page-paper);
+  }
+}
+.panel-slot .menu-sheet {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, currentColor 7%, transparent),
+    0 14px 36px -10px rgb(0 0 0 / 0.3);
+}
+.ground-switch {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 70;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  font-family: 'Instrument Sans', sans-serif;
+  color: #111;
+  background: #fff;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+}

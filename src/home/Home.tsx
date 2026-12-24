@@ -14,6 +14,7 @@ import { DEF_STYLE, EASE_PULL, HOME_THEMES, MONO, SANS, SHADOW, SHEET_BACK } fro
 import { blankStory } from '../model/seed'
 import type { HomeThemeKey, Story } from '../model/types'
 import { clamp, dateOf, easeInOut, excerptOf, newId, wordCount } from '../model/util'
+import { Dots } from '../ui/Menu'
 import { useDismiss } from '../ui/useDismiss'
 import FormattedText from '../text/FormattedText'
 import type { TextMark } from '../text/formatting'
@@ -695,7 +696,7 @@ export default function Home({ stories, setStories, theme, pickTheme, ai, onOpen
                   </div>
                 </button>
                 <button className="library-more" aria-label="Story menu" onClick={(ev) => ctxOpen(ev, s.id)}>
-                  ···
+                  <Dots />
                 </button>
               </div>
             )

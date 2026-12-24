@@ -112,7 +112,6 @@ for (const width of [1440, 390]) {
     await expect(source).toBeFocused()
     await source.fill('The original words stay editable.')
     await margin.focus()
-    await block.getByLabel('Text style versions', { exact: true }).click()
     await block.getByRole('button', { name: 'Undo style', exact: true }).click()
     await expect(block.locator('.fancy-surface')).toHaveCSS('--fancy-duration', '16s')
     await block.getByRole('button', { name: 'Undo style', exact: true }).click()

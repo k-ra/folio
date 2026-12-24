@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Attachment, ChartOutput, ChartSpec, Style } from '../model/types'
 import type { WriteCtl } from '../write/ctl'
-import { FONTS } from '../model/constants'
 import AIConnection from '../ai/AIConnection'
 import AutoTextarea from '../ui/AutoTextarea'
 import ShapeIcon from './ShapeIcon'
@@ -30,7 +29,7 @@ const VISIBLE_ROWS = 200
 
 /** Files, the table inside them, and the simple charts Folio draws without AI. */
 export default function DataPanel({ ctl }: { ctl: WriteCtl }) {
-  const { story, V } = ctl
+  const { story } = ctl
   const files = storyFiles(story)
   const [chosen, setChosen] = useState('')
   const [error, setError] = useState('')
@@ -67,7 +66,6 @@ export default function DataPanel({ ctl }: { ctl: WriteCtl }) {
     <section
       className={`chat-panel data-panel${over ? ' is-over' : ''}`}
       aria-label="Data"
-      style={{ background: V.bg, color: V.ink, fontFamily: FONTS[V.bodyFont] }}
       onDragOver={(e) => {
         e.preventDefault()
         setOver(true)
@@ -375,7 +373,7 @@ export function Segmented<T extends string>({
 }: {
   label: string
   value: T
-  options: { id: T; name: string; face?: React.ReactNode }[]
+  options: { id: T; name: string; face?: React.ReactNode; disabled?: boolean }[]
   choose: (id: T) => void
 }) {
   const at = Math.max(
@@ -394,6 +392,7 @@ export function Segmented<T extends string>({
           key={o.id}
           type="button"
           aria-pressed={o.id === value}
+          disabled={o.disabled}
           aria-label={o.face ? o.name : undefined}
           title={o.face ? o.name : undefined}
           onClick={() => choose(o.id)}

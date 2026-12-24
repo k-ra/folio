@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { FancyBlock as Fancy } from '../model/types'
 import { FONTS, MONO } from '../model/constants'
 import type { WriteCtl } from '../write/ctl'
+import { VersionDots } from '../magic/ArtifactControls'
 import AutoTextarea from '../ui/AutoTextarea'
 import FormattedText from '../text/FormattedText'
 import MarginNote from '../write/MarginNote'
@@ -105,26 +106,14 @@ export default function FancyBlock({ b, ctl }: { b: Fancy; ctl: WriteCtl }) {
             </button>
           )}
           {!!b.revisions?.length && (
-            <details className="fancy-versions">
-              <summary aria-label="Text style versions">···</summary>
-              <div style={{ background: ctl.V.bg }}>
-                <button
-                  disabled={working || !b.revision}
-                  onClick={() => ctl.fancy.restore(b.id, (b.revision ?? 0) - 1)}
-                >
-                  Undo style
-                </button>
-                <span>
-                  {(b.revision ?? 0) + 1} / {b.revisions.length}
-                </span>
-                <button
-                  disabled={working || (b.revision ?? 0) >= b.revisions.length - 1}
-                  onClick={() => ctl.fancy.restore(b.id, (b.revision ?? 0) + 1)}
-                >
-                  Redo style
-                </button>
-              </div>
-            </details>
+            <VersionDots
+              versions={b.revisions}
+              at={b.revision ?? 0}
+              disabled={working}
+              go={(to) => ctl.fancy.restore(b.id, to)}
+              back="Undo style"
+              forward="Redo style"
+            />
           )}
         </div>
       )}
