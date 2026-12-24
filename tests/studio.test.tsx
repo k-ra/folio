@@ -238,7 +238,7 @@ describe('writing', () => {
   it('dates a story by when it was written, not by the day it is read', () => {
     const now = new Date(2026, 11, 24, 12)
     const born = 'b' + new Date(2026, 8, 15, 9).getTime().toString(36) + '0'
-    expect(dateOf({ id: born, date: 'TODAY' }, now)).toMatch(/^15 SEP/)
+    expect(dateOf({ id: born, date: 'TODAY' }, now)).toMatch(/^SEP 15$/)
     expect(dateOf({ id: 'b' + now.getTime().toString(36) + '0', date: 'TODAY' }, now)).toBe('TODAY')
     expect(dateOf({ id: 's-notebook', date: 'DEMO' }, now)).toBe('DEMO')
   })

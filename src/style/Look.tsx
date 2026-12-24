@@ -1,5 +1,5 @@
 import type { MagicMode, Style } from '../model/types'
-import ArtifactView from '../magic/ArtifactView'
+import ShapeIcon from '../data/ShapeIcon'
 import GraphicStudy from './GraphicStudy'
 import { ImageStudy } from './ImageChoices'
 import { imageStudy, imageStyleLabel } from './imageStudies'
@@ -35,18 +35,7 @@ export function LookFace({ mode, style }: { mode: MagicMode; style: Style }) {
           stroke={1.6}
         />
       ) : (
-        <ArtifactView
-          compact
-          style={{ ...style, strokeWidth: 6 }}
-          output={{
-            kind: 'chart',
-            chartStyle: style.chartStyle,
-            caption: '',
-            xLabel: '',
-            yLabel: '',
-            points: [14, 30, 24, 48].map((value) => ({ label: '', value })),
-          }}
-        />
+        <ShapeIcon shape={style.chartStyle} />
       )}
     </span>
   )

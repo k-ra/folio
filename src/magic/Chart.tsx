@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { ChartOutput, Style } from '../model/types'
 import { FONTS } from '../model/constants'
 import { positions, readable, ticks } from '../data/table'
@@ -45,13 +45,28 @@ export default function Chart({
 }) {
   const [active, setActive] = useState<number | null>(null)
   const uid = useId()
+  // In a narrow place the drawing narrows, not its type: labels stay readable on a phone.
+  const frame = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState(560)
+  useLayoutEffect(() => {
+    const el = frame.current
+    if (!el || compact || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      const width = el.clientWidth
+      if (width) setRoom(Math.max(260, Math.min(560, Math.round(width))))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [compact])
   const labels = output.labels || output.points.map((p) => p.label)
   const series = output.series || [{ label: output.yLabel, values: output.points.map((p) => p.value) }]
   const band = output.band
   const bars = output.chartStyle === 'bar'
   const n = labels.length
-  const w = 560,
-    h = compact ? 150 : 280,
+  const w = compact ? 560 : room,
+    h = compact ? 150 : Math.round(120 + w * 0.286),
     left = compact ? 4 : 44,
     bottom = h - 32,
     top = 22
@@ -125,7 +140,7 @@ export default function Chart({
       high = band?.high[i]
     return values.join(', ') + (low != null && high != null ? ` (${low} to ${high})` : '') || 'no value'
   }
-  const every = Math.max(1, Math.ceil(n / 6))
+  const every = Math.max(1, Math.ceil(n / Math.max(3, Math.round(span / 82))))
   const dots = n <= 60
   const slot = Math.min(26 * series.length, (span / n) * 0.66)
   const move = (e: KeyboardEvent<SVGGElement>, i: number) => {
@@ -135,7 +150,7 @@ export default function Chart({
     e.currentTarget.parentElement?.querySelector<SVGGElement>(`[data-point="${to}"]`)?.focus()
   }
   return (
-    <div className="artifact-chart" style={{ fontFamily: FONTS[style.bodyFont] }}>
+    <div ref={frame} className="artifact-chart" style={{ fontFamily: FONTS[style.bodyFont] }}>
       {!compact && (
         <div className="chart-heading">
           <span className="chart-names">
@@ -187,7 +202,7 @@ export default function Chart({
             className="chart-wash"
             d={between(ys(series.length), ys(series.length + 1))}
             fill="currentColor"
-            opacity=".1"
+            opacity=".2"
           />
         )}
         {!compact && active !== null && active < n && !bars && (

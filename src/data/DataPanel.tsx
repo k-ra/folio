@@ -4,6 +4,7 @@ import type { WriteCtl } from '../write/ctl'
 import { FONTS } from '../model/constants'
 import AIConnection from '../ai/AIConnection'
 import AutoTextarea from '../ui/AutoTextarea'
+import ShapeIcon from './ShapeIcon'
 import Chart, { StrokeKey } from '../magic/Chart'
 import { currentRevision } from '../magic/state'
 import {
@@ -20,10 +21,10 @@ import {
 } from './table'
 import './data.css'
 
-const SHAPES: { id: Style['chartStyle']; name: string; path: string; fill?: boolean }[] = [
-  { id: 'line', name: 'Line', path: 'M2 13 7 7l4 3 7-8' },
-  { id: 'bar', name: 'Bars', path: 'M4 14V8M8 14V3M12 14V6M16 14v-3' },
-  { id: 'area', name: 'Area', path: 'M2 14V11L7 6l4 3 7-6v11Z', fill: true },
+const SHAPES: { id: Style['chartStyle']; name: string }[] = [
+  { id: 'line', name: 'Line' },
+  { id: 'bar', name: 'Bars' },
+  { id: 'area', name: 'Area' },
 ]
 const VISIBLE_ROWS = 200
 
@@ -87,7 +88,7 @@ export default function DataPanel({ ctl }: { ctl: WriteCtl }) {
       }}
     >
       <header className="panel-header">
-        <h2>DATA</h2>
+        <h2>Data</h2>
         <span className="panel-header-actions">
           <button aria-label="Close data panel" onClick={ctl.closePanel}>
             ×
@@ -235,6 +236,21 @@ function FileView({
       )}
       {spec && (
         <div className="data-controls">
+          <Segmented
+            label="Shape"
+            value={shape}
+            options={SHAPES.map((s) => ({ ...s, face: <ShapeIcon shape={s.id} /> }))}
+            choose={(id) => change({}, id)}
+          />
+          {!editing && (
+            <button
+              className="ink-pill"
+              disabled={!output}
+              onClick={() => output && ctl.placeChart(file, output)}
+            >
+              Add to story
+            </button>
+          )}
           <label className="data-across">
             <span>by</span>
             <select
@@ -259,36 +275,6 @@ function FileView({
               Range
             </button>
           )}
-          <Segmented
-            label="Shape"
-            value={shape}
-            options={SHAPES.map((s) => ({
-              id: s.id,
-              name: s.name,
-              face: (
-                <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
-                  <path
-                    d={s.path}
-                    fill={s.fill ? 'currentColor' : 'none'}
-                    fillOpacity=".2"
-                    stroke="currentColor"
-                    strokeWidth={s.id === 'bar' ? 2 : 1.2}
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              ),
-            }))}
-            choose={(id) => change({}, id)}
-          />
-          {!editing && (
-            <button
-              className="ink-pill"
-              disabled={!output}
-              onClick={() => output && ctl.placeChart(file, output)}
-            >
-              Add to story
-            </button>
-          )}
         </div>
       )}
       {(problem || !spec) && (
@@ -301,7 +287,11 @@ function FileView({
               {table.columns.map((c) => {
                 const order = spec?.ys.indexOf(c.index) ?? -1
                 return (
-                  <th key={c.index} scope="col" className={used(c.index) ? 'is-used' : undefined}>
+                  <th
+                    key={c.index}
+                    scope="col"
+                    className={`${c.number ? 'is-number' : ''} ${used(c.index) ? 'is-used' : ''}`}
+                  >
                     {c.number && spec && c.index !== spec.x ? (
                       <button
                         className="soft-pill"
@@ -315,7 +305,7 @@ function FileView({
                         )}
                       </button>
                     ) : (
-                      columnName(table, c.index)
+                      c.name || <span className="ai-accessible-help">{columnName(table, c.index)}</span>
                     )}
                   </th>
                 )

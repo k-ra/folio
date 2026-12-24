@@ -57,8 +57,8 @@ export function dateOf(story: Pick<Story, 'id' | 'date' | 'history'>, now = new 
   const day = new Date(time)
   if (day.toDateString() === now.toDateString()) return 'TODAY'
   const label = dateLabel(day)
-  return day.getFullYear() === now.getFullYear() ? label : `${label} ${day.getFullYear()}`
+  return day.getFullYear() === now.getFullYear() ? label : `${label}, ${day.getFullYear()}`
 }
 
 export const dateLabel = (d: Date) =>
-  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()
+  d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' }).toUpperCase()

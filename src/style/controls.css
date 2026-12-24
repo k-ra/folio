@@ -827,15 +827,19 @@
   height: 100%;
   object-fit: cover;
 }
-.look-face .artifact-chart {
-  width: 80%;
+.look-face > .shape-icon {
+  width: 26px;
+  height: 21px;
 }
-.look-face .artifact-chart text,
-.look-face .artifact-chart circle {
-  display: none;
+.look .look-face > .shape-icon {
+  width: 16px;
+  height: 13px;
 }
 .look-face.is-type {
   font-size: 16px;
+}
+.look-face:has(> i) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
 }
 .look-face > i {
   width: 10px;
@@ -910,4 +914,21 @@
 }
 .block-choices > button:nth-of-type(4) {
   animation-delay: 135ms;
+}
+/* Every surface changes color together. Without support for typed colors it changes at once. */
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fdfbf6;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #111111;
+}
+.data-panel .panel-header h2 {
+  font-size: 23px;
+  line-height: 1.3;
+  letter-spacing: -0.6px;
+  margin: 8px 0 0;
 }

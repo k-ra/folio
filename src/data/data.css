@@ -215,7 +215,8 @@
   opacity: 0.45;
   transition: opacity 0.3s;
 }
-.data-table td.is-number {
+.data-table td.is-number,
+.data-table th.is-number:not(:has(button)) {
   padding-left: 19px;
 }
 .data-table td.is-used {
@@ -236,6 +237,11 @@
 }
 .data-more {
   opacity: 0.6;
+}
+/* On a row of its own, a pill is still only as wide as its words. */
+.data-view > .ai-invite {
+  align-self: flex-start;
+  flex: none;
 }
 .data-ask {
   display: flex;

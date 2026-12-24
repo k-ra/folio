@@ -55,7 +55,7 @@ export default function ControlPanel({ ctl }: { ctl: WriteCtl }) {
       ref={panel}
       className="control-panel"
       aria-label="Style panel"
-      style={{ background: d.bg, color: d.ink, fontFamily: FONTS[d.bodyFont] }}
+      style={{ background: 'var(--paper)', color: 'var(--ink)', fontFamily: FONTS[d.bodyFont] }}
     >
       <header className="panel-header">
         <div>

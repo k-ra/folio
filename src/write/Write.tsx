@@ -25,7 +25,7 @@ import type {
   Story,
   Style,
 } from '../model/types'
-import { hexToRgb, textBlock as T, wordCount } from '../model/util'
+import { textBlock as T, wordCount } from '../model/util'
 import AutoTextarea from '../ui/AutoTextarea'
 import Backdrop from './Backdrop'
 import Blocks from './Blocks'
@@ -147,7 +147,6 @@ export default function Write({
   const files = story.files || DEFAULT_FILES
   const card = V.paper === 'card'
   const bdOn = V.backdrop !== 'none'
-  const [r, g, b] = hexToRgb(V.bg)
   const lineH = Math.round(V.size * 1.75)
   const panelOpen = !!panel
   // Keep the closing drawer drawn while it slides away, then let it go.
@@ -869,9 +868,9 @@ export default function Write({
         {
           minHeight: '100vh',
           display: 'flex',
-          background: bdOn ? 'transparent' : V.bg,
+          background: bdOn ? 'transparent' : 'var(--paper)',
           color: V.ink,
-          transition: 'background .5s, color .5s',
+          transition: '--paper .5s, --ink .5s, color .5s',
           position: 'relative',
           '--paper': V.bg,
           '--ink': V.ink,
@@ -950,7 +949,10 @@ export default function Write({
             position: 'sticky',
             top: 0,
             zIndex: 5,
-            background: bdOn || card ? 'transparent' : `linear-gradient(${V.bg} 70%, rgba(${r},${g},${b},0))`,
+            background:
+              bdOn || card
+                ? 'transparent'
+                : 'linear-gradient(var(--paper) 70%, color-mix(in srgb, var(--paper) 0%, transparent))',
           }}
         >
           <button

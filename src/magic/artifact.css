@@ -81,8 +81,7 @@
   animation: grow-bar 0.6s cubic-bezier(0.22, 0.8, 0.24, 1) both;
   transition: fill-opacity 0.2s;
 }
-.choice-card .artifact-chart *,
-.look-face .artifact-chart * {
+.choice-card .artifact-chart * {
   animation: none;
 }
 @keyframes draw-line {

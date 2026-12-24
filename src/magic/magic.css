@@ -103,7 +103,12 @@ button:disabled {
 .magic-surface.has-artifact.is-selected,
 .magic-surface.has-artifact:focus-within {
   background: transparent;
-  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+  outline: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  outline-offset: 9px;
+}
+/* A full-bleed visual has no margin outside it, so its line sits inside. */
+.is-full-bleed > .magic-surface.has-artifact {
+  outline-offset: -1px;
 }
 .magic-surface:focus {
   outline: none;
@@ -316,7 +321,7 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 14px;
   align-items: start;
-  padding-top: 10px;
+  padding-top: 18px;
 }
 .artifact-words {
   min-width: 0;

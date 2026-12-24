@@ -126,6 +126,18 @@ export default function ArtifactControls({ b, ctl }: { b: MagicBlock; ctl: Write
   return (
     <div className="artifact-details">
       <LayoutSelect b={b} ctl={ctl} />
+      {b.revisions[b.revision]?.output.kind === 'chart' &&
+        b.attachments.some((a) => a.kind === 'data') &&
+        ctl.panel?.kind !== 'data' && (
+          <button
+            onClick={() => {
+              ctl.selectBlock(b.id)
+              ctl.togglePanel('data')
+            }}
+          >
+            Change columns or shape
+          </button>
+        )}
       {b.mode === 'image' && (
         <button
           disabled={working || !ctl.magic.imagesConnected}
