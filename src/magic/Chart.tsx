@@ -101,13 +101,16 @@ export default function Chart({
     real
       ? left + half + ((real[i] - real[0]) / (real[n - 1] - real[0])) * (span - half * 2)
       : left + (i + 0.5) * (span / n)
-  const flat = useGliding([
-    ...labels.map((_, i) => place(i)),
-    y(0),
-    ...[...series.map((s) => s.values), ...(band ? [band.low, band.high] : [])].flatMap((values) =>
-      values.map((v) => (v === null ? NaN : y(v))),
-    ),
-  ])
+  const flat = useGliding(
+    [
+      ...labels.map((_, i) => place(i)),
+      y(0),
+      ...[...series.map((s) => s.values), ...(band ? [band.low, band.high] : [])].flatMap((values) =>
+        values.map((v) => (v === null ? NaN : y(v))),
+      ),
+    ],
+    `${w} ${h}`,
+  )
   const xs = flat.slice(0, n),
     zero = flat[n]
   const ys = (k: number) => flat.slice(n + 1 + k * n, n + 1 + (k + 1) * n)

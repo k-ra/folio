@@ -51,15 +51,24 @@ export function useGlide(selector: string) {
   }
 }
 
-/** Numbers travel to their next value instead of jumping. A different count simply appears. */
-export function useGliding(target: number[], duration = 460): number[] {
+/** Numbers travel to their next value instead of jumping. A different count, or a new `room`
+ *  to draw them in, simply appears: marks never trail behind their own frame. */
+export function useGliding(target: number[], room = '', duration = 460): number[] {
   const [shown, setShown] = useState(target)
   const current = useRef(target)
+  const drawn = useRef(room)
   const key = target.join()
+  const moved = drawn.current !== room
   useEffect(() => {
     const from = current.current
+    drawn.current = room
     if (from === target || from.join() === key) return
-    if (from.length !== target.length || stillness() || typeof requestAnimationFrame !== 'function') {
+    if (
+      moved ||
+      from.length !== target.length ||
+      stillness() ||
+      typeof requestAnimationFrame !== 'function'
+    ) {
       current.current = target
       setShown(target)
       return
@@ -79,6 +88,6 @@ export function useGliding(target: number[], duration = 460): number[] {
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [key])
-  return shown.length === target.length ? shown : target
+  }, [key, room])
+  return shown.length === target.length && !moved ? shown : target
 }
