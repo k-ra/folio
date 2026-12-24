@@ -33,7 +33,8 @@ const sizingProperties = [
   'text-wrap',
   'direction',
 ] as const
-const hiddenStyle = 'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;height:0;min-height:0;max-height:none;overflow:hidden;margin:0;resize:none;'
+const hiddenStyle =
+  'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;height:0;min-height:0;max-height:none;overflow:hidden;margin:0;resize:none;'
 
 export function textareaSizer(el: HTMLTextAreaElement) {
   const mirror = document.createElement('textarea')

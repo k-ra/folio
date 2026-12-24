@@ -11,7 +11,7 @@ const GROUNDS = [
 ] as const
 type GroundId = (typeof GROUNDS)[number]['id']
 
-const GROUND: GroundId = 'lifted'
+const GROUND: GroundId = 'shade'
 const comparing = typeof location !== 'undefined' && new URLSearchParams(location.search).has('menus')
 
 /** What tells a menu from the page. `?menus` shows the candidates side by side, one press apart. */

@@ -25,6 +25,7 @@ export default function StyleCategories({ category, ctl }: { category: Category;
         <>
           <ChoiceGrid
             label="Text styles"
+            presentation="trio"
             choices={[
               { name: 'Folio', body: 'Instrument Sans', header: 'Instrument Sans' },
               { name: 'Editorial', body: 'Newsreader', header: 'Libre Caslon Text' },

@@ -805,6 +805,16 @@ input[type='color']::-moz-color-swatch {
   font-size: 7px;
   align-self: center;
 }
+.choice-grid--trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.choice-grid--trio .choice-sample {
+  height: 88px;
+}
+.choice-grid--trio .type-study {
+  font-size: 15px;
+}
 .choice-grid--pills {
   gap: 10px 8px;
 }
@@ -913,7 +923,7 @@ input[type='color']::-moz-color-swatch {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 40%;
+  height: 29%;
 }
 .theme-card:hover .theme-page {
   transform: translateY(-3px);
@@ -934,9 +944,9 @@ input[type='color']::-moz-color-swatch {
 .theme-page > span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 5px;
   font-size: 6px;
   line-height: 1.6;
   opacity: 0.75;

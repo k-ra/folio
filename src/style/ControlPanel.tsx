@@ -186,7 +186,7 @@ const paperOf = (style: Style) =>
       ? `url(${JSON.stringify(style.backdropSrc)}) center / cover ${style.bg}`
       : style.bg
 
-const SAMPLE = { plain: 11, large: 17, italic: 16, heavy: 17 }
+const SAMPLE = { plain: 11, large: 15, italic: 15, heavy: 14.5 }
 
 const DRAWINGS: Record<Style['chartStyle'], string> = {
   line: 'M0 30C14 30 18 9 32 12S52 34 66 26 88 6 100 10',

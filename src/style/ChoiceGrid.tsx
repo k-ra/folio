@@ -16,11 +16,11 @@ export default function ChoiceGrid({
 }: {
   label: string
   choices: Choice[]
-  presentation?: 'gallery' | 'pills'
+  presentation?: 'gallery' | 'pills' | 'trio'
 }) {
   return (
     <div
-      className={`choice-grid${presentation === 'pills' ? ' choice-grid--pills' : ''}`}
+      className={`choice-grid${presentation === 'gallery' ? '' : ` choice-grid--${presentation}`}`}
       role="group"
       aria-label={label}
     >
